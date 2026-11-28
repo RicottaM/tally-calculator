@@ -6,9 +6,27 @@ paths:
 # Backend (Go)
 
 - `net/http` routing and `log/slog` logging. No web framework.
-- Layout: a pure `calculator` package with no HTTP knowledge, a thin HTTP layer (handlers, middleware, error mapping), and `cmd/` for wiring. Adding an operation touches the contract, one place in `calculator`, and tests.
+- Layout: a pure `calculator` package with no HTTP knowledge, a thin HTTP layer (handlers, middleware, error mapping), and `cmd/` for wiring. Adding an operation touches the contract, one function in `calculator`, one route, and tests.
 - Hardening: request body size limit; read, write and idle timeouts; operand length limit; bounds on exponents and result size; security headers including a content security policy; request IDs; panic recovery; graceful shutdown. Rate limiting is out of scope.
 - Tests: table-driven unit tests for `calculator`, `httptest` tests for handlers and middleware, at least one fuzz test on operand parsing. Race detector on. `go vet` and `golangci-lint` clean.
+
+## Decimal arithmetic
+
+- Library: `github.com/shopspring/decimal`. Do not use `float64` or `math/big.Float` for any value.
+- The precision policy is defined in `api/openapi.yaml` and nowhere else.
+- Use the library's rounding variants (`DivRound`, `SqrtRound`, `Round`), which round half away from zero. Do not rely on its package-level precision variables.
+- Validate operands against the contract's pattern before parsing: the library also accepts forms the contract rejects (`1e3`, `+5`, `.5`).
+
+## Reusable building blocks
+
+Write each of these once and use it everywhere. Do not add others without a second caller.
+
+- **Handler adapter.** Handlers are `func(w http.ResponseWriter, r *http.Request) error`. One adapter wraps them into `http.Handler` and is the only code that writes an error response.
+- **Typed errors with a code.** Domain failures are sentinel errors in `calculator` (`ErrDivisionByZero`, ...), matched with `errors.Is`. One table maps each to its contract code and status. Every error response carries the code as well as a message; logs record the code too.
+- **`decodeJSON` and `writeJSON`.** One strict decoder (size limit, unknown fields rejected, no trailing data) and one encoder, shared by every endpoint.
+- **Middleware.** Every middleware is `func(http.Handler) http.Handler`; one `chain` helper applies them in order.
+- **Constructor injection.** Dependencies (logger, configuration) are passed to constructors such as `NewHandler(...)`. No package-level state.
+- **Configuration.** One struct, loaded and validated once at startup.
 
 ## Conventions
 

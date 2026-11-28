@@ -5,7 +5,7 @@ export PORT ?= 8080
 GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-backend dev-frontend test lint coverage build
+.PHONY: help install dev dev-backend dev-frontend test lint coverage generate build
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -28,6 +28,7 @@ test: ## Run all tests (Go with the race detector)
 	cd frontend && npm test
 
 lint: ## Lint, check formatting and type-check both layers
+	cd frontend && npm run lint:api
 	cd backend && go vet ./...
 	cd backend && test -z "$$(gofmt -l .)" || (echo "gofmt needed on:"; gofmt -l .; exit 1)
 	cd backend && $(GOLANGCI_LINT) run ./...
@@ -41,6 +42,9 @@ coverage: ## Write coverage reports to backend/coverage and frontend/coverage
 	cd backend && go tool cover -html=coverage/coverage.out -o coverage/coverage.html
 	cd backend && go tool cover -func=coverage/coverage.out | tail -n 1
 	cd frontend && npm run coverage
+
+generate: ## Regenerate TypeScript types from the OpenAPI contract
+	cd frontend && npm run generate
 
 build: ## Build the frontend bundle and the Go binary
 	cd frontend && npm run build
