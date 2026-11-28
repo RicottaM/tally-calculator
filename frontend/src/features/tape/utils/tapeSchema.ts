@@ -1,10 +1,10 @@
 import { z } from 'zod'
 
 import { isInlineFailure } from '@/api/errors/failureHandling'
-import { canonicalDecimal } from '@/api/schema/responses'
+import { decimalSchema } from '@/api/schema/responses'
 
 const expression = z.string().max(120)
-const printedSchema = z.object({ expression, result: z.string().max(42).regex(canonicalDecimal) })
+const printedSchema = z.object({ expression, result: decimalSchema })
 const failedSchema = z.object({ expression, error: z.string().refine(isInlineFailure) })
 
 const lineSchema = z.union([printedSchema, failedSchema])

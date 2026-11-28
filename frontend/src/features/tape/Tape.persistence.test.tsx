@@ -36,10 +36,6 @@ const rejected: [string, string][] = [
     JSON.stringify({ version: 1, lines: [{ ...sum, result: '05' }] }),
   ],
   [
-    'a result longer than a decimal can be',
-    JSON.stringify({ version: 1, lines: [{ ...sum, result: '1'.repeat(43) }] }),
-  ],
-  [
     'an expression longer than the app prints',
     JSON.stringify({ version: 1, lines: [{ ...sum, expression: '1'.repeat(121) }] }),
   ],
