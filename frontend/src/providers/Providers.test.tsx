@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   aLongTimePasses,
+  secondsPass,
   answerDivision,
   request,
   setup,
@@ -103,14 +104,34 @@ describe('useCalculate inside the app providers', () => {
     })
   })
 
-  it('hides the toast by itself after a while', async () => {
+  it('hides the toast by itself after 6 seconds', async () => {
     answerDivision(() => problem('internal_error'))
     const { calculate } = setup()
 
     await calculate()
     await screen.findByText('The calculation service ran into a problem')
-    await aLongTimePasses()
+    await secondsPass(5)
+    expect(toasts()).toHaveLength(1)
 
+    await secondsPass(2)
+    expect(toasts()).toHaveLength(0)
+  })
+
+  it('gives a repeated failure its own 6 seconds', async () => {
+    const requests = answerDivision(() => problem('internal_error'))
+    const { calculate } = setup()
+
+    await calculate()
+    await screen.findByText('The calculation service ran into a problem')
+    await secondsPass(5)
+    await calculate()
+    await waitFor(() => {
+      expect(requests).toHaveLength(2)
+    })
+    await secondsPass(3)
+    expect(toasts()).toHaveLength(1)
+
+    await secondsPass(4)
     expect(toasts()).toHaveLength(0)
   })
 })

@@ -42,7 +42,7 @@ export function setup() {
 }
 
 export function toasts() {
-  return screen.queryAllByRole('status').filter((status) => status.tagName === 'LI')
+  return within(screen.getByRole('region', { name: /Notifications/ })).queryAllByRole('status')
 }
 
 export function theOnlyToast() {
@@ -53,7 +53,11 @@ export function theOnlyToast() {
 }
 
 export function aLongTimePasses() {
-  return act(() => vi.advanceTimersByTimeAsync(60_000))
+  return secondsPass(60)
+}
+
+export function secondsPass(seconds: number) {
+  return act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
 }
 
 export function answerDivision(respond: () => OperationResponse) {
