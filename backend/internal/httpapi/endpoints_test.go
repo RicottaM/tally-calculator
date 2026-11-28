@@ -48,6 +48,8 @@ func TestEndpointsReturnTheContractErrorForEveryCode(t *testing.T) {
 	}{
 		{"unknown path", get("/api/v1/unknown"), "not_found"},
 		{"unknown version", post("/api/v2/add", `{"a":"1","b":"2"}`), "not_found"},
+		{"path with dot segments", get("/api/v1/../x"), "not_found"},
+		{"path with a doubled slash", post("/api/v1//add", `{"a":"1","b":"2"}`), "not_found"},
 		{"health with POST", post("/api/v1/health", `{}`), "method_not_allowed"},
 		{"wrong method wins over wrong media type", request{http.MethodPut, "/api/v1/add", "text/plain", "1+2"}, "method_not_allowed"},
 		{"missing content type", request{http.MethodPost, "/api/v1/add", "", `{"a":"1","b":"2"}`}, "unsupported_media_type"},
@@ -129,6 +131,11 @@ func TestBodySizeLimit(t *testing.T) {
 	})
 	t.Run("a body of unknown length is rejected once it passes the limit", func(t *testing.T) {
 		stream := struct{ io.Reader }{strings.NewReader(paddedBody(1025))}
+		got := sendBody(t, newAPI(t), post("/api/v1/add", ""), stream)
+		assertProblem(t, got, "payload_too_large")
+	})
+	t.Run("size wins over syntax for a body of unknown length", func(t *testing.T) {
+		stream := struct{ io.Reader }{strings.NewReader(strings.Repeat("x", 3000))}
 		got := sendBody(t, newAPI(t), post("/api/v1/add", ""), stream)
 		assertProblem(t, got, "payload_too_large")
 	})
