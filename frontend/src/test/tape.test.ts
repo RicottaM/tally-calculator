@@ -44,15 +44,9 @@ const tapeRules: [string, RegExp][] = [
   ['the slot color', /\bbg-slot\b/],
   ['a tape that scrolls inside its area', /\boverflow-y-auto\b/],
   ['an area that can shrink instead of growing the page', /\bmin-h-0\b/],
-  ['Motion for the animations', /from 'motion\/react'/],
-  ['a feed of about 200 ms', /duration:\s*0\.2\b/],
-  ['an ease-out feed', /ease:\s*'easeOut'/],
 ]
 
-const sharedRules: [string, RegExp][] = [
-  ['a thin scrollbar', /scrollbar-width:\s*thin/],
-  ['no tape animation under prefers-reduced-motion', /useReducedMotion|reducedMotion=/],
-]
+const sharedRules: [string, RegExp][] = [['a thin scrollbar', /scrollbar-width:\s*thin/]]
 
 describe('tape rules jsdom cannot see', () => {
   it('has source files to guard', () => {

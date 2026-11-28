@@ -9,7 +9,7 @@ const typeDivision = ['1', '2', '9', 'Decimal point', '9', '9', 'Divide', '4', '
 
 const successes: [OperationPath, string[], string, string][] = [
   ['/api/v1/divide', typeDivision, '129.99 ÷ 4', '32.4975'],
-  ['/api/v1/sqrt', ['2', 'Square root'], '√2', '1.41421356237309504880'],
+  ['/api/v1/sqrt', ['2', 'Square root'], '√2', '1.4142135623730950488'],
   ['/api/v1/percent', ['1', '0', 'Percent'], '10 %', '0.1'],
 ]
 

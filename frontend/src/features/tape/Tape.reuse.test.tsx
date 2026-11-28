@@ -5,7 +5,7 @@ import { answer, calculator, press, shownValue } from '@/test/calculatorPage'
 import { result } from '@/test/server'
 import { activeLines, openApp, reuseButton, storeTape } from '@/test/tapePage'
 
-const rootOfTwo = '1.41421356237309504880'
+const rootOfTwo = '1.4142135623730950488'
 
 const browsing: [string, string, string][] = [
   ['{ArrowUp}', '1.5', '#03'],
