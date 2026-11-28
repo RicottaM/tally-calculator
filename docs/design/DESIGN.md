@@ -139,7 +139,8 @@ A dark filled circle with a small calculator glyph (white outline, blue display 
 ### Display
 
 - Right-aligned. Top line: the pending expression (`20 −`, or `129.99 ÷ 4 =` after a result) in `text-muted`. Below: the current value.
-- Fixed height and a single font size. The value never causes layout shift. The input is capped at 12 digits so it always fits; a longer result is presented rounded to fit, while the full value is kept for the tape and for reuse.
+- Fixed height and a single font size. The value never causes layout shift. The input is capped at 12 digits so it always fits; a longer result is cut to 12 digits on screen, by dropping decimal places, while the full value is kept for the tape and for reuse. A result with more than 12 whole digits is shown without its decimals and ends in an ellipsis.
+- Below about 380 px wide the value scales with the viewport (down to 32 px) so twelve digits with a sign and a point still fit. It depends on the width only, never on the content.
 - The value is an `aria-live="polite"` region.
 - A 1 px rule closes the display at the bottom.
 - The minus sign is the typographic `−`, never a hyphen.
@@ -202,7 +203,7 @@ Works anywhere on the page without clicking first, except while typing in a fiel
 | `Escape` | clear all (or close the popover if open) |
 | `↑` / `↓` | browse previous results; `↓` past the newest restores what was being typed |
 
-Keys with Ctrl, Cmd or Alt held are ignored so browser shortcuts keep working. Tab order follows the visual order.
+Keys with Ctrl, Cmd or Alt held are ignored so browser shortcuts keep working. Tab order follows the visual order. Enter means equals, also while a key of the keypad has focus; on any other focused button (theme toggle, "Keyboard shortcuts", "Retry") Enter activates that button.
 
 ### Errors
 
