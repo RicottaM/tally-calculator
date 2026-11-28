@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 import { usePersistedState } from '../hooks/usePersistedState'
 
-const THEME_STORAGE_KEY = 'tally.theme'
+export const THEME_STORAGE_KEY = 'tally.theme'
 const themeSchema = z.enum(['light', 'dark'])
 
 export type Theme = z.infer<typeof themeSchema>

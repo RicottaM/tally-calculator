@@ -6,8 +6,7 @@ import indexHtml from '../index.html?raw'
 import themeScript from '../public/theme.js?raw'
 import { App } from './App'
 import { setColorScheme, type ColorScheme } from './test/colorScheme'
-
-const THEME_STORAGE_KEY = 'tally.theme'
+import { THEME_STORAGE_KEY } from './theme/useTheme'
 
 const schemes: [ColorScheme, string][] = [
   ['light', 'Switch to dark theme'],
@@ -43,6 +42,17 @@ describe('page shell', () => {
     expect(header.getByRole('heading', { level: 1, name: 'Tally' })).toBeVisible()
     expect(header.getByRole('button', { name: toggle })).toBeVisible()
     expect(screen.getByRole('main')).toBeVisible()
+  })
+
+  it('fills the viewport height and keeps clear of the safe areas', () => {
+    render(<App />)
+
+    const shell = screen.getByRole('main').parentElement?.parentElement?.className ?? ''
+
+    expect(shell.split(' ')).toContain('h-dvh')
+    for (const side of ['top', 'right', 'bottom', 'left']) {
+      expect(shell).toContain(`env(safe-area-inset-${side})`)
+    }
   })
 
   it('reaches the theme toggle with the keyboard', async () => {
@@ -98,6 +108,10 @@ describe('theme', () => {
 
     runHeadScripts()
     expect(activeTheme()).toBe('dark')
+  })
+
+  it('reads the same storage key in the early script as in the app', () => {
+    expect(themeScript).toContain(`'${THEME_STORAGE_KEY}'`)
   })
 
   it.each(schemes)('applies a %s system preference before the app renders', (scheme) => {

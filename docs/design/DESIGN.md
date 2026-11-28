@@ -87,7 +87,7 @@ Two families, self-hosted (no requests to a font CDN):
 - Key radius 14 px. Popover radius 14 px. Toast radius 12 px. Footer button radius 10 px. `kbd` radius 5 px.
 - Key height 60 px desktop, 56 px mobile. Key gap 10 px desktop, 8 px mobile.
 - Every interactive target is at least 44 × 44 px.
-- Focus ring: 3 px solid `accent`, 2 px offset, on `:focus-visible` only.
+- Focus ring: 3 px solid `accent`, 2 px offset, on `:focus-visible` only. On the toast the ring is `toast-text`, because `accent` does not reach 3:1 against `toast-bg`.
 - Tape shadow: `drop-shadow(0 6px 14px rgba(21,24,26,0.10))` applied to the paper including its torn edge.
 - Popover shadow: `0 12px 32px rgba(21,24,26,0.18)`.
 

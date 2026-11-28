@@ -10,6 +10,10 @@ export const en = {
     retry: 'Retry',
     reload: 'Reload',
   },
+  toast: {
+    label: 'Notification',
+    regionLabel: 'Notifications ({hotkey})',
+  },
   errorBoundary: {
     message: 'Something went wrong',
   },

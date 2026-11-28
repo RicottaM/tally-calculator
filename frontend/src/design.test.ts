@@ -35,6 +35,7 @@ const tokens: [string, string, string][] = [
   ['error-on-paper', '#B93A0B', '#B93A0B'],
   ['toast-bg', '#15181A', '#F1F3EF'],
   ['toast-text', '#FFFFFF', '#101312'],
+  ['logo-accent', '#8E9BFF', '#2B3FE0'],
 ]
 
 const contrastPairs: [string, string, number][] = [
@@ -54,6 +55,7 @@ const contrastPairs: [string, string, number][] = [
   ['paper-muted', 'paper-hover', 4.5],
   ['paper-accent', 'paper-hover', 4.5],
   ['toast-text', 'toast-bg', 4.5],
+  ['logo-accent', 'key-op-bg', 3],
 ]
 
 const fontFiles = ['mono', 'sans'].flatMap((family) =>
@@ -171,9 +173,7 @@ describe('global rules', () => {
     }
   })
 
-  it('sizes the mobile shell with dvh and safe-area insets, never vh', () => {
-    expect(everything).toContain('dvh')
-    expect(everything).toContain('safe-area-inset-')
+  it('never sizes anything with vh', () => {
     expect(everything).not.toMatch(/\d(?:vh|svh|lvh)\b|\b(?:min-)?h-screen\b/)
   })
 })

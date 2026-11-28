@@ -5,8 +5,10 @@ import type { components } from './schema'
 
 type Schemas = components['schemas']
 
+export const canonicalDecimal = /^(?!-0$)-?(0|[1-9]\d{0,19})(\.\d{0,19}[1-9])?$/
+
 export const resultSchema = z.object({
-  result: z.string().regex(/^-?\d+(\.\d+)?$/),
+  result: z.string().max(42).regex(canonicalDecimal),
 }) satisfies z.ZodType<Schemas['Result']>
 
 export const problemSchema = z.object({

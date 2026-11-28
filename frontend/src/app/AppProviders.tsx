@@ -21,7 +21,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ToastRegion>
+      <ToastRegion toastLabel={t('toast.label')} regionLabel={t('toast.regionLabel')}>
         {children}
         {notices.map((notice) => (
           <Toast
