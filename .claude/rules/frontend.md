@@ -13,7 +13,8 @@ paths:
 - Accessible primitives (Radix UI or equivalent) for the popover, the mobile sheet and the toast.
 - Motion for the animations in `DESIGN.md`, all disabled under `prefers-reduced-motion`.
 - Fonts are self-hosted.
-- **One place maps API error codes to UI behavior**: input errors render inline at the display, unexpected failures raise a toast with Retry. Components contain no try/catch for API errors.
+- **One place maps failures to UI behavior**, and every case is handled on its own: each contract error code, and each client-side failure (network, timeout, invalid response), has its own entry, message and channel. No shared fallback branch; the mapping is exhaustive, so a new code fails the type check. Input errors render inline at the display, unexpected failures raise a toast. Components contain no try/catch for API errors.
+- **No text in components.** Every visible string and accessible name goes through `t()` from the translation setup; copy lives in the translation resources and nowhere else. Keys are typed. A lint rule rejects string literals in JSX.
 - Feature-based folders: the calculator feature (reducer, hooks, components), an API layer (generated types, client, error mapping), shared UI primitives.
 - Tests: Vitest and Testing Library, MSW mocking the API from the contract. Reducer covered exhaustively, plus the keyboard map, the error mapping and the main user flows. Query by role and accessible name.
 - No router, form library or component kit. Every dependency must be justifiable in one sentence in the README.
@@ -23,6 +24,16 @@ paths:
 `docs/design/DESIGN.md` is the source of truth for the UI. Read it, and the mockups in `docs/design/reference/`, before writing UI code. Implement the design; do not redesign it. The mockups are canvas exports: take values and interaction logic from them, never their runtime tags or their in-browser float arithmetic. When the specification and a mockup disagree, the specification wins.
 
 Responsive essentials: one column below 768 px with the keypad at the bottom and a three-line tape peek that opens a full tape sheet; two columns from 768 px; fluid in between; works from 320 px; no horizontal scrolling; touch targets at least 44 px; the keyboard shortcuts button only on devices with a fine pointer and hover.
+
+## Reusable building blocks
+
+Write each of these once and use it everywhere. Do not add others without a second caller.
+
+- **API client.** One typed client built on the generated contract types is the only code that calls `fetch`. It sets headers and the timeout, validates responses with Zod, and turns every failure into one `ApiError` type. An `ApiError` always carries a code, never only a message: the contract's code for a server answer, and a client-side code (`network_error`, `timeout`, `invalid_response`) for the rest. Handling and translation keys are chosen by code.
+- **Query hooks.** Components never call the client or `useMutation` directly. Each server interaction is a custom hook (`useCalculate`), so query configuration lives in one place.
+- **Persisted state.** One hook reads and writes `localStorage` through a Zod schema with a fallback. The tape and the theme both use it.
+- **UI primitives.** Buttons, icon buttons and keys are built from shared primitives in the UI folder, with variants as props. A feature never restyles a raw `button`.
+- **Feature boundary.** A feature exposes what others may use through its `index.ts`. No imports into another feature's internals.
 
 ## Conventions
 
