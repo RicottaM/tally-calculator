@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tally calculator, desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+button{transition:transform .08s ease, background-color .12s ease}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid #2B3FE0;outline-offset:2px}
+.tape-row:hover{background:#F1F3EF}
+.tape-paper{scrollbar-width:thin}
+@media (prefers-reduced-motion: reduce){button{transition:none}button:active{transform:none}}
+</style>
+</helmet>
+<div style="min-height: 800px; box-sizing: border-box; padding: 28px 40px 48px; background: #ECEEEA; color: #15181A; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+<div style="max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19" stroke="#15181A" stroke-width="1.5" stroke-dasharray="2 3.2"></circle><circle cx="20" cy="20" r="15.5" fill="#15181A"></circle><rect x="13.5" y="10" width="13" height="20" rx="3" stroke="#FFFFFF" stroke-width="1.7"></rect><path d="M17 15h6" stroke="#8E9BFF" stroke-width="2.2" stroke-linecap="round"></path><path d="M17 20.5h.01M20 20.5h.01M23 20.5h.01M17 25h.01M20 25h.01M23 25h.01" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path></svg>
+<span style="font: 600 18px 'IBM Plex Mono', monospace; letter-spacing: -0.01em">Tally</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button aria-label="Switch to dark theme" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 22px; background: transparent; color: #15181A; cursor: pointer">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 11.5A7.5 7.5 0 0 1 8.5 3 7 7 0 1 0 17 11.5z"></path></svg>
+</button>
+</div>
+</header>
+
+<main onKeyDown="{{ onKey }}" tabIndex="-1" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 48px 72px; outline: none">
+
+<section aria-label="Tape" style="flex: 1 1 320px; max-width: 400px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 539px; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 12px; filter: drop-shadow(0 6px 14px rgba(21,24,26,0.10))">
+<div aria-hidden="true" style="height: 10px; background: linear-gradient(45deg, #FFFFFF 5px, transparent 0) 0 0 / 10px 10px repeat-x, linear-gradient(315deg, #FFFFFF 5px, transparent 0) 0 0 / 10px 10px repeat-x"></div>
+<div class="tape-paper" ref="{{ paperRef }}" style="background: #FFFFFF; padding: 6px 0 10px; min-height: 0; overflow-y: auto">
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="height: 64px"></div>
+</sc-if>
+<sc-for list="{{ rows }}" as="item" hint-placeholder-count="4">
+<sc-if value="{{ item.isOk }}" hint-placeholder-val="{{ true }}">
+<button class="tape-row" onClick="{{ item.reuse }}" aria-label="Reuse result {{item.res}}" style="display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; width: 100%; min-height: 48px; box-sizing: border-box; padding: 10px 20px; border: 0; border-top: 1px dashed #D5D9D2; background: transparent; text-align: left; font: 400 15px 'IBM Plex Mono', monospace; color: #15181A; cursor: pointer">
+<span style="font-size: 12px; color: #666C66">{{item.label}}</span>
+<span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{item.expr}}</span>
+<span style="font-weight: 600; color: {{item.resColor}}">{{item.res}}</span>
+</button>
+</sc-if>
+<sc-if value="{{ item.isErr }}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; min-height: 48px; box-sizing: border-box; padding: 10px 20px; border-top: 1px dashed #D5D9D2; font: 400 15px 'IBM Plex Mono', monospace; color: #15181A">
+<span style="font-size: 12px; color: #666C66">{{item.label}}</span>
+<span style="text-decoration: line-through; color: #666C66">{{item.expr}}</span>
+<span style="font-size: 13px; font-weight: 500; color: #B93A0B">{{item.err}}</span>
+</div>
+</sc-if>
+</sc-for>
+</div>
+</div>
+<div aria-hidden="true" style="height: 14px; border-radius: 7px; background: #15181A; margin-top: -12px"></div>
+<button onClick="{{ clearTape }}" style="align-self: flex-start; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 8px; border: 0; border-radius: 10px; background: transparent; font: 500 14px 'IBM Plex Sans', sans-serif; color: #5B625C; cursor: pointer">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.3"></circle><circle cx="5" cy="14" r="2.3"></circle><path d="M6.9 7.4L17 15M6.9 12.6L17 5"></path></svg>
+<span>Clear tape</span>
+</button>
+</section>
+
+<section aria-label="Calculator" style="flex: 1 1 340px; max-width: 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding: 20px 4px 16px; border-bottom: 1px solid #C4C9C1">
+<sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="min-height: 22px; font: 500 15px 'IBM Plex Sans', sans-serif; color: #B93A0B">{{err}}</div>
+</sc-if>
+<sc-if value="{{ noErr }}" hint-placeholder-val="{{ true }}">
+<div style="min-height: 22px; font: 400 15px 'IBM Plex Mono', monospace; color: #5B625C">{{line}}</div>
+</sc-if>
+<div aria-live="polite" style="height: 52px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 44px/52px 'IBM Plex Mono', monospace; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #15181A">{{display}}</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{ ac }}" aria-label="Clear" style="height: 60px; border-radius: 14px; border: 1px solid #CDD2CA; background: #DDE1DA; color: #15181A; font: 500 17px 'IBM Plex Mono', monospace; cursor: pointer">AC</button>
+<button onClick="{{ back }}" aria-label="Delete last digit" style="height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 14px; border: 1px solid #CDD2CA; background: #DDE1DA; color: #15181A; cursor: pointer">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h12v14H8l-6-7 6-7zM11 9.5l5 5M16 9.5l-5 5"></path></svg>
+</button>
+<button onClick="{{ sqrt }}" aria-label="Square root" style="height: 60px; border-radius: 14px; border: 1px solid #CDD2CA; background: #DDE1DA; color: #15181A; font: 500 17px 'IBM Plex Mono', monospace; cursor: pointer">√x</button>
+<button onClick="{{ pow }}" aria-label="Power" style="height: 60px; border-radius: 14px; border: 1px solid #CDD2CA; background: #DDE1DA; color: #15181A; font: 500 17px 'IBM Plex Mono', monospace; cursor: pointer">x<sup style="font-size: 11px">y</sup></button>
+
+<button onClick="{{ k7 }}" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 22px 'IBM Plex Mono', monospace; cursor: pointer">7</button>
+<button onClick="{{ k8 }}" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 22px 'IBM Plex Mono', monospace; cursor: pointer">8</button>
+<button onClick="{{ k9 }}" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 22px 'IBM Plex Mono', monospace; cursor: pointer">9</button>
+<button onClick="{{ div }}" aria-label="Divide" style="height: 60px; border-radius: 14px; border: 1px solid #15181A; background: #15181A; color: #FFFFFF; font: 500 24px 'IBM Plex Mono', monospace; cursor: pointer">÷</button>
+
+<button onClick="{{ k4 }}" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 22px 'IBM Plex Mono', monospace; cursor: pointer">4</button>
+<button onClick="{{ k5 }}" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 22px 'IBM Plex Mono', monospace; cursor: pointer">5</button>
+<button onClick="{{ k6 }}" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 22px 'IBM Plex Mono', monospace; cursor: pointer">6</button>
+<button onClick="{{ mul }}" aria-label="Multiply" style="height: 60px; border-radius: 14px; border: 1px solid #15181A; background: #15181A; color: #FFFFFF; font: 500 24px 'IBM Plex Mono', monospace; cursor: pointer">×</button>
+
+<button onClick="{{ k1 }}" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 22px 'IBM Plex Mono', monospace; cursor: pointer">1</button>
+<button onClick="{{ k2 }}" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 22px 'IBM Plex Mono', monospace; cursor: pointer">2</button>
+<button onClick="{{ k3 }}" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 22px 'IBM Plex Mono', monospace; cursor: pointer">3</button>
+<button onClick="{{ sub }}" aria-label="Subtract" style="height: 60px; border-radius: 14px; border: 1px solid #15181A; background: #15181A; color: #FFFFFF; font: 500 24px 'IBM Plex Mono', monospace; cursor: pointer">−</button>
+
+<button onClick="{{ neg }}" aria-label="Change sign" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 20px 'IBM Plex Mono', monospace; cursor: pointer">±</button>
+<button onClick="{{ k0 }}" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 22px 'IBM Plex Mono', monospace; cursor: pointer">0</button>
+<button onClick="{{ dot }}" aria-label="Decimal point" style="height: 60px; border-radius: 14px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #15181A; font: 500 22px 'IBM Plex Mono', monospace; cursor: pointer">.</button>
+<button onClick="{{ add }}" aria-label="Add" style="height: 60px; border-radius: 14px; border: 1px solid #15181A; background: #15181A; color: #FFFFFF; font: 500 24px 'IBM Plex Mono', monospace; cursor: pointer">+</button>
+
+<button onClick="{{ pct }}" aria-label="Percent" style="height: 60px; border-radius: 14px; border: 1px solid #CDD2CA; background: #DDE1DA; color: #15181A; font: 500 19px 'IBM Plex Mono', monospace; cursor: pointer">%</button>
+<button onClick="{{ eq }}" aria-label="Equals" style="grid-column: span 3; height: 60px; border-radius: 14px; border: 0; background: {{accent}}; color: #FFFFFF; font: 500 26px 'IBM Plex Mono', monospace; cursor: pointer">=</button>
+</div>
+
+<div style="position: relative; display: flex">
+<button onClick="{{ toggleHelp }}" aria-expanded="{{ helpOpen }}" style="align-self: flex-start; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 8px; border: 0; border-radius: 10px; background: transparent; font: 500 14px 'IBM Plex Sans', sans-serif; color: #5B625C; cursor: pointer">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="16" height="10" rx="2.5"></rect><path d="M5.5 8.5h.01M8.5 8.5h.01M11.5 8.5h.01M14.5 8.5h.01M7 11.8h6"></path></svg>
+<span>Keyboard shortcuts</span>
+</button>
+<sc-if value="{{ helpOpen }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Keyboard shortcuts" style="position: absolute; left: 0; right: 0; bottom: 52px; z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 18px; background: #FFFFFF; border: 1px solid #CDD2CA; border-radius: 14px; box-shadow: 0 12px 32px rgba(21,24,26,0.18); font-size: 13px; color: #5B625C">
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">0–9</kbd> digits</span>
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">.</kbd> <kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">,</kbd> decimal point</span>
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">+</kbd> add</span>
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">-</kbd> subtract</span>
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">*</kbd> multiply</span>
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">/</kbd> divide</span>
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">^</kbd> power</span>
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">%</kbd> percent</span>
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">Enter</kbd> equals</span>
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">Backspace</kbd> delete digit</span>
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">Esc</kbd> clear all</span>
+<span><kbd style="padding: 2px 6px; border: 1px solid #C4C9C1; border-radius: 5px; font: 500 12px 'IBM Plex Mono', monospace; color: #15181A">↑ ↓</kbd> browse results</span>
+</div>
+</sc-if>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B3FE0","options":["#2B3FE0","#0F6B5C","#B4470F","#15181A"]},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  state = {
+    cur: '32.4975', prev: null, op: null, fresh: true, err: null, line: '129.99 ÷ 4 =', n: 4, hist: null, draft: '0',
+    tape: [
+      { n: 1, expr: '1240 − 310', res: '930', err: null },
+      { n: 2, expr: '0.1 + 0.2', res: '0.3', err: null },
+      { n: 3, expr: '8 ÷ 0', res: null, err: 'Can’t divide by zero' },
+      { n: 4, expr: '129.99 ÷ 4', res: '32.4975', err: null }
+    ]
+  };
+
+  show(s) { return String(s).replace('-', '−'); }
+  fmt(x) { return String(parseFloat(x.toPrecision(12))); }
+
+  printed(expr, res, err) {
+    var n = this.state.n + 1;
+    return { n: n, tape: this.state.tape.concat([{ n: n, expr: expr, res: res, err: err }]) };
+  }
+
+  pendingLine() {
+    var s = this.state;
+    return s.op ? this.show(s.prev) + ' ' + s.op : '';
+  }
+
+  calc(a, op, b) {
+    var r;
+    if (op === '+') r = a + b;
+    else if (op === '−') r = a - b;
+    else if (op === '×') r = a * b;
+    else if (op === '÷') { if (b === 0) return { err: 'Can’t divide by zero' }; r = a / b; }
+    else r = Math.pow(a, b);
+    if (!isFinite(r)) return { err: 'Result is out of range' };
+    return { res: this.fmt(r) };
+  }
+
+  digit(d) {
+    var s = this.state;
+    if (s.fresh) { this.setState({ cur: d, fresh: false, err: null, hist: null, line: this.pendingLine() }); return; }
+    if (s.cur.replace('-', '').replace('.', '').length >= 12) return;
+    this.setState({ cur: s.cur === '0' ? d : s.cur + d });
+  }
+
+  dot() {
+    var s = this.state;
+    if (s.fresh) { this.setState({ cur: '0.', fresh: false, err: null, hist: null, line: this.pendingLine() }); return; }
+    if (s.cur.indexOf('.') === -1) this.setState({ cur: s.cur + '.' });
+  }
+
+  evaluate() {
+    var s = this.state;
+    var expr = this.show(s.prev) + ' ' + s.op + ' ' + this.show(s.cur);
+    var out = this.calc(parseFloat(s.prev), s.op, parseFloat(s.cur));
+    if (out.err) return Object.assign(this.printed(expr, null, out.err), { err: out.err, line: expr, op: null, prev: null, fresh: true, hist: null });
+    return Object.assign(this.printed(expr, out.res, null), { cur: out.res, err: null, line: expr + ' =', op: null, prev: null, fresh: true, hist: null });
+  }
+
+  setOp(o) {
+    var s = this.state;
+    if (s.op && !s.fresh) {
+      var patch = this.evaluate();
+      if (!patch.err) Object.assign(patch, { prev: patch.cur, op: o, line: this.show(patch.cur) + ' ' + o });
+      this.setState(patch);
+      return;
+    }
+    this.setState({ prev: s.cur, op: o, fresh: true, err: null, hist: null, line: this.show(s.cur) + ' ' + o });
+  }
+
+  equals() {
+    if (!this.state.op) return;
+    this.setState(this.evaluate());
+  }
+
+  unary(kind) {
+    var s = this.state;
+    var a = parseFloat(s.cur);
+    var expr = kind === 'sqrt' ? '√' + this.show(s.cur) : this.show(s.cur) + ' %';
+    if (kind === 'sqrt' && a < 0) {
+      var msg = 'Can’t take the root of a negative number';
+      this.setState(Object.assign(this.printed(expr, null, msg), { err: msg, fresh: true }));
+      return;
+    }
+    var res = this.fmt(kind === 'sqrt' ? Math.sqrt(a) : a / 100);
+    this.setState(Object.assign(this.printed(expr, res, null), { cur: res, err: null, fresh: true, hist: null, line: expr + ' =' }));
+  }
+
+  negate() {
+    var c = this.state.cur;
+    if (c === '0' || c === '0.') return;
+    this.setState({ cur: c.charAt(0) === '-' ? c.slice(1) : '-' + c });
+  }
+
+  backspace() {
+    var s = this.state;
+    if (s.fresh) return;
+    var c = s.cur.slice(0, -1);
+    if (c === '' || c === '-') c = '0';
+    this.setState({ cur: c });
+  }
+
+  reuse(row) {
+    this.setState({ cur: row.res, fresh: true, err: null, hist: null, line: this.pendingLine() });
+  }
+
+  scrollTape() {
+    if (this.paper) this.paper.scrollTop = this.paper.scrollHeight;
+  }
+
+  componentDidMount() { this.scrollTape(); }
+
+  componentDidUpdate(prevProps, prevState) {
+    if (prevState && prevState.tape !== this.state.tape) this.scrollTape();
+  }
+
+  clearAll() {
+    this.setState({ cur: '0', prev: null, op: null, fresh: true, err: null, hist: null, line: '' });
+  }
+
+  results() {
+    return this.state.tape.filter(function (r) { return !r.err; });
+  }
+
+  browse(step) {
+    var s = this.state;
+    var list = this.results();
+    if (!list.length) return;
+    if (s.hist === null) {
+      if (step > 0) return;
+      this.setState({ hist: list.length - 1, draft: s.cur, cur: list[list.length - 1].res, fresh: true, err: null });
+      return;
+    }
+    var next = s.hist + step;
+    if (next < 0) return;
+    if (next >= list.length) { this.setState({ hist: null, cur: s.draft, fresh: true }); return; }
+    this.setState({ hist: next, cur: list[next].res, fresh: true });
+  }
+
+  key(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    var ops = { '+': '+', '-': '−', '*': '×', 'x': '×', '/': '÷', '^': '^' };
+    if (k.length === 1 && k >= '0' && k <= '9') this.digit(k);
+    else if (k === '.' || k === ',') this.dot();
+    else if (ops[k]) this.setOp(ops[k]);
+    else if (k === 'Enter' || k === '=') this.equals();
+    else if (k === 'Backspace') this.backspace();
+    else if (k === 'Escape') { if (this.state.help) this.setState({ help: false }); else this.clearAll(); }
+    else if (k === '%') this.unary('pct');
+    else if (k === 'ArrowUp') this.browse(-1);
+    else if (k === 'ArrowDown') this.browse(1);
+    else return;
+    e.preventDefault();
+  }
+
+  renderVals() {
+    var self = this;
+    var s = this.state;
+    var accent = this.props.accent ?? '#2B3FE0';
+    var shown = s.tape;
+    var okList = this.results();
+    var markN = s.hist !== null && okList[s.hist] ? okList[s.hist].n : (shown.length ? shown[shown.length - 1].n : null);
+    var rows = shown.map(function (r, i) {
+      return {
+        label: '#' + String(r.n).padStart(2, '0'),
+        expr: r.expr,
+        res: r.res === null ? '' : self.show(r.res),
+        err: r.err,
+        isOk: !r.err,
+        isErr: !!r.err,
+        resColor: r.n === markN ? accent : '#15181A',
+        reuse: function () { self.reuse(r); }
+      };
+    });
+    var display = this.show(s.cur);
+    var vals = {
+      accent: accent,
+      rows: rows,
+      isEmpty: rows.length === 0,
+      display: display,
+      line: s.line,
+      err: s.err,
+      hasErr: !!s.err,
+      noErr: !s.err,
+      dot: function () { self.dot(); },
+      add: function () { self.setOp('+'); },
+      sub: function () { self.setOp('−'); },
+      mul: function () { self.setOp('×'); },
+      div: function () { self.setOp('÷'); },
+      pow: function () { self.setOp('^'); },
+      eq: function () { self.equals(); },
+      sqrt: function () { self.unary('sqrt'); },
+      pct: function () { self.unary('pct'); },
+      neg: function () { self.negate(); },
+      back: function () { self.backspace(); },
+      ac: function () { self.clearAll(); },
+      onKey: function (e) { self.key(e); },
+      paperRef: function (el) { self.paper = el; },
+      helpOpen: !!s.help,
+      toggleHelp: function () { self.setState({ help: !self.state.help }); },
+      clearTape: function () { self.setState({ tape: [], n: 0 }); }
+    };
+    ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].forEach(function (d) {
+      vals['k' + d] = function () { self.digit(d); };
+    });
+    return vals;
+  }
+}
+</script>
+</body>
+</html>
