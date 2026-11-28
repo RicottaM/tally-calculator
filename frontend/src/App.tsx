@@ -1,13 +1,13 @@
-import { AppProviders } from './app/AppProviders'
-import { ErrorBoundary } from './app/ErrorBoundary'
-import { PageShell } from './app/PageShell'
+import { Providers } from '@/providers/Providers'
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
+import { MainLayout } from '@/components/layout/MainLayout'
 
 export function App() {
   return (
     <ErrorBoundary>
-      <AppProviders>
-        <PageShell />
-      </AppProviders>
+      <Providers>
+        <MainLayout />
+      </Providers>
     </ErrorBoundary>
   )
 }

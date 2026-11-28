@@ -1,7 +1,7 @@
 import { ESLint } from 'eslint'
 import { expect, it } from 'vitest'
 
-import { i18n, type TranslationKey } from '.'
+import { i18n, type TranslationKey } from './i18n'
 
 type IsTranslationKey<Key extends string> = Key extends TranslationKey ? true : false
 

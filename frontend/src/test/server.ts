@@ -1,7 +1,7 @@
 import { http, HttpResponse, type HttpResponseResolver } from 'msw'
 import { setupServer } from 'msw/node'
 
-import type { components, paths } from '../api/schema'
+import type { components, paths } from '@/api/schema/contract'
 
 type Schemas = components['schemas']
 type Result = Schemas['Result']

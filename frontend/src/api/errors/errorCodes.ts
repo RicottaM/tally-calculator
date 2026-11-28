@@ -1,4 +1,4 @@
-import type { components } from './schema'
+import type { components } from '@/api/schema/contract'
 
 export type ErrorCode = components['schemas']['ErrorCode']
 

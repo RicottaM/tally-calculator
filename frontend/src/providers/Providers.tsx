@@ -1,11 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 
-import { createQueryClient, type FailureNotice } from '../api/queryClient'
-import { useTranslation } from '../i18n'
-import { Toast, ToastRegion } from '../ui/Toast'
+import { createQueryClient, type FailureNotice } from './queryClient'
+import { useTranslation } from '@/i18n/i18n'
+import { Toast, ToastRegion } from '@/components/ui/Toast'
 
-export function AppProviders({ children }: { children: ReactNode }) {
+export function Providers({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const [notices, setNotices] = useState<FailureNotice[]>([])
   const [queryClient] = useState(() =>

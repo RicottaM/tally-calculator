@@ -3,16 +3,16 @@ import userEvent from '@testing-library/user-event'
 import { HttpResponse } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { CalculationRequest } from '../api/client'
-import { useCalculate } from '../api/useCalculate'
+import type { CalculationRequest } from '@/api/client'
+import { useCalculate } from '@/api/mutations/useCalculate'
 import {
   mockOperation,
   problem,
   result,
   type ErrorCode,
   type OperationResponse,
-} from '../test/server'
-import { AppProviders } from './AppProviders'
+} from '@/test/server'
+import { Providers } from './Providers'
 
 const request: CalculationRequest = { operation: 'divide', operands: { a: '129.99', b: '4' } }
 const calculateLabel = 'Calculate'
@@ -54,9 +54,9 @@ function setup() {
   vi.useFakeTimers({ shouldAdvanceTime: true })
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
   render(
-    <AppProviders>
+    <Providers>
       <Probe />
-    </AppProviders>,
+    </Providers>,
   )
   return { user, calculate: () => user.click(screen.getByRole('button', { name: calculateLabel })) }
 }

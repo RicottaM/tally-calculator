@@ -8,8 +8,8 @@ import {
   result,
   server,
   type OperationPath,
-} from '../test/server'
-import { ApiError } from './ApiError'
+} from '@/test/server'
+import { ApiError } from '@/api/errors/ApiError'
 import { calculate, REQUEST_TIMEOUT_MS, type CalculationRequest } from './client'
 
 const division: CalculationRequest = { operation: 'divide', operands: { a: '129.99', b: '4' } }

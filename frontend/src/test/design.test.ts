@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import indexHtml from '../index.html?raw'
+import indexHtml from '../../index.html?raw'
 
 const css = Object.values(
-  import.meta.glob<string>('./**/*.css', { query: '?raw', import: 'default', eager: true }),
+  import.meta.glob<string>('../**/*.css', { query: '?raw', import: 'default', eager: true }),
 ).join('\n')
 const sources = import.meta.glob<string>(
-  ['./**/*.{ts,tsx}', '!./**/*.test.{ts,tsx}', '!./test/**', '!./api/schema.d.ts'],
+  ['../**/*.{ts,tsx}', '!../**/*.test.{ts,tsx}', '!../test/**', '!../api/schema/contract.d.ts'],
   { query: '?raw', import: 'default', eager: true },
 )
 const everything = [indexHtml, css, ...Object.values(sources)].join('\n')

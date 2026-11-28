@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { isErrorCode } from './errorCodes'
-import type { components } from './schema'
+import { isErrorCode } from '@/api/errors/errorCodes'
+import type { components } from './contract'
 
 type Schemas = components['schemas']
 

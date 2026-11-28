@@ -1,4 +1,4 @@
-import type { TranslationKey } from '../i18n'
+import type { TranslationKey } from '@/i18n/i18n'
 import type { FailureCode } from './ApiError'
 
 export type ToastAction = 'retry' | 'reload'

@@ -1,8 +1,8 @@
 import type { z } from 'zod'
 
-import { ApiError } from './ApiError'
-import { problemSchema, resultSchema } from './responses'
-import type { paths } from './schema'
+import { ApiError } from '@/api/errors/ApiError'
+import { problemSchema, resultSchema } from '@/api/schema/responses'
+import type { paths } from '@/api/schema/contract'
 
 type OperationPath = Exclude<keyof paths, '/api/v1/health'>
 type Operation = OperationPath extends `/api/v1/${infer Name}` ? Name : never

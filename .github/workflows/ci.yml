@@ -29,7 +29,7 @@ jobs:
 
       - run: make install
       - name: Generated types match the contract
-        run: make generate && git diff --exit-code frontend/src/api/schema.d.ts
+        run: make generate && git diff --exit-code frontend/src/api/schema/contract.d.ts
       - run: make lint
       - run: make coverage
       - run: make build

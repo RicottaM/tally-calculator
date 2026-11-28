@@ -1,14 +1,8 @@
 import { MutationCache, QueryClient } from '@tanstack/react-query'
 
-import type { ApiError, FailureCode } from './ApiError'
-import { failureHandling, type ToastAction } from './failureHandling'
-import type { TranslationKey } from '../i18n'
-
-declare module '@tanstack/react-query' {
-  interface Register {
-    defaultError: ApiError
-  }
-}
+import type { FailureCode } from '@/api/errors/ApiError'
+import { failureHandling, type ToastAction } from '@/api/errors/failureHandling'
+import type { TranslationKey } from '@/i18n/i18n'
 
 export interface FailureNotice {
   code: FailureCode
