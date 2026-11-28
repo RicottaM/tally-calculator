@@ -7,7 +7,7 @@ export type FailureHandling =
   | { channel: 'inline'; messageKey: TranslationKey }
   | { channel: 'toast'; messageKey: TranslationKey; action: ToastAction }
 
-export const failureHandling: Record<FailureCode, FailureHandling> = {
+export const failureHandling = {
   division_by_zero: { channel: 'inline', messageKey: 'errors.division_by_zero' },
   negative_square_root: { channel: 'inline', messageKey: 'errors.negative_square_root' },
   invalid_exponent: { channel: 'inline', messageKey: 'errors.invalid_exponent' },
@@ -30,4 +30,12 @@ export const failureHandling: Record<FailureCode, FailureHandling> = {
     messageKey: 'errors.method_not_allowed',
     action: 'reload',
   },
+} satisfies Record<FailureCode, FailureHandling>
+
+export type InlineFailureCode = {
+  [Code in FailureCode]: (typeof failureHandling)[Code] extends { channel: 'inline' } ? Code : never
+}[FailureCode]
+
+export function isInlineFailure(code: FailureCode): code is InlineFailureCode {
+  return failureHandling[code].channel === 'inline'
 }
