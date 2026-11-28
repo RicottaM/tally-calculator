@@ -63,7 +63,7 @@ func binary(a, b string, operation func(x, y decimal.Decimal) (decimal.Decimal, 
 	if err != nil {
 		return "", err
 	}
-	return format(result)
+	return toResult(result)
 }
 
 func unary(value string, operation func(x decimal.Decimal) (decimal.Decimal, error)) (string, error) {
@@ -75,5 +75,5 @@ func unary(value string, operation func(x decimal.Decimal) (decimal.Decimal, err
 	if err != nil {
 		return "", err
 	}
-	return format(result)
+	return toResult(result)
 }

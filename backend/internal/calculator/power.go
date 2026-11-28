@@ -1,6 +1,10 @@
 package calculator
 
-import "github.com/shopspring/decimal"
+import (
+	"fmt"
+
+	"github.com/shopspring/decimal"
+)
 
 var (
 	one         = decimal.NewFromInt(1)
@@ -19,7 +23,7 @@ func power(base, exponent decimal.Decimal) (decimal.Decimal, error) {
 	}
 	exact, err := base.PowBigInt(exponent.Abs().BigInt())
 	if err != nil {
-		return decimal.Decimal{}, ErrResultOutOfRange
+		return decimal.Decimal{}, fmt.Errorf("raising %s to the power %s: %w", base, exponent, err)
 	}
 	if exponent.IsNegative() {
 		return one.DivRound(exact, decimalPlaces), nil

@@ -29,8 +29,8 @@ func parse(operand string) (decimal.Decimal, error) {
 	return number, nil
 }
 
-func format(result decimal.Decimal) (string, error) {
-	rounded := result.Round(decimalPlaces)
+func toResult(value decimal.Decimal) (string, error) {
+	rounded := value.Round(decimalPlaces)
 	if rounded.Abs().GreaterThanOrEqual(rangeLimit) {
 		return "", ErrResultOutOfRange
 	}
