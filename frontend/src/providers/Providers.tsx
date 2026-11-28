@@ -9,10 +9,12 @@ import { createQueryClient } from './queryClient'
 
 export function Providers({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
-  const [failure, setFailure] = useState<TranslationKey | null>(null)
+  const [failure, setFailure] = useState<{ id: number; messageKey: TranslationKey } | null>(null)
   const [queryClient] = useState(() =>
     createQueryClient({
-      onFailure: setFailure,
+      onFailure: (messageKey) => {
+        setFailure((shown) => ({ id: (shown?.id ?? 0) + 1, messageKey }))
+      },
       onRecovery: () => {
         setFailure(null)
       },
@@ -25,7 +27,8 @@ export function Providers({ children }: { children: ReactNode }) {
         {children}
         {failure && (
           <Toast
-            message={t(failure)}
+            key={failure.id}
+            message={t(failure.messageKey)}
             onDismiss={() => {
               setFailure(null)
             }}
