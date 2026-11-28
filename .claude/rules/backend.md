@@ -10,6 +10,13 @@ paths:
 - Hardening: request body size limit; read, write and idle timeouts; operand length limit; bounds on exponents and result size; security headers including a content security policy; request IDs; panic recovery; graceful shutdown. Rate limiting is out of scope.
 - Tests: table-driven unit tests for `calculator`, `httptest` tests for handlers and middleware, at least one fuzz test on operand parsing. Race detector on. `go vet` and `golangci-lint` clean.
 
+## Decimal arithmetic
+
+- Library: `github.com/shopspring/decimal`. Do not use `float64` or `math/big.Float` for any value.
+- The precision policy is defined in `api/openapi.yaml` and nowhere else: 20 decimal places, rounded half away from zero, at most 20 integer digits.
+- Use the library's rounding variants (`DivRound`, `SqrtRound`, `Round`), which round half away from zero. Do not rely on its package-level precision variables.
+- Validate operands against the contract's pattern before parsing: the library also accepts forms the contract rejects (`1e3`, `+5`, `.5`).
+
 ## Conventions
 
 - Errors are values: return them, wrap with `fmt.Errorf("...: %w", err)` when adding context, compare with `errors.Is` and `errors.As`. Never panic for an expected failure.

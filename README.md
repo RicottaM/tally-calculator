@@ -39,6 +39,7 @@ make test      # all tests, Go with the race detector
 make lint      # linters, formatting and type check
 make coverage  # reports in backend/coverage/ and frontend/coverage/
 make build     # frontend bundle and Go binary
+make generate  # TypeScript types from api/openapi.yaml
 ```
 
 `make help` lists every target.
