@@ -28,6 +28,21 @@ Built as a take-home assignment: a React frontend that talks to a Go REST API.
 - **Contract first.** One OpenAPI file defines the API and its error codes, so frontend and backend cannot drift apart.
 - **Two kinds of errors.** Mistakes in the input show next to the display. Unexpected failures show as a toast with a retry.
 
+## Development
+
+You need Go 1.27, Node 24 and `make`. Exact versions are pinned in `backend/go.mod`, `.nvmrc` and `frontend/package.json`.
+
+```sh
+make install   # dependencies for both layers
+make dev       # Go server on :8080, Vite on :5173 (forwards /api to the Go server)
+make test      # all tests, Go with the race detector
+make lint      # linters, formatting and type check
+make coverage  # reports in backend/coverage/ and frontend/coverage/
+make build     # frontend bundle and Go binary
+```
+
+`make help` lists every target.
+
 ## How it was made
 
 With an AI-assisted workflow, kept in `.claude/`: each feature starts as an issue with acceptance criteria, tests are written from those criteria first, and every change goes through a pull request that I reviewed and merged myself. My main backend stack is Node with TypeScript and NestJS; before this I had only brief exposure to Go, in one project.
