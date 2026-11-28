@@ -28,7 +28,11 @@ export function createQueryClient({ onFailure, onRecovery }: FailureListeners) {
             code: error.code,
             messageKey: handling.messageKey,
             action: handling.action,
-            retry: () => void mutation.execute(variables).catch(() => undefined),
+            retry: () => {
+              if (mutation.state.status !== 'pending') {
+                void mutation.execute(variables).catch(() => undefined)
+              }
+            },
           })
         }
       },

@@ -1,7 +1,8 @@
 import { useTranslation } from '@/i18n/i18n'
 import { IconButton } from '@/components/ui/IconButton'
 import { MoonIcon, SunIcon } from '@/icons'
-import { useTheme } from '@/hooks/useTheme'
+
+import { useTheme } from '../hooks/useTheme'
 
 export function ThemeToggle() {
   const { t } = useTranslation()

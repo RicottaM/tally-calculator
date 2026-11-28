@@ -35,11 +35,13 @@ src/
     layout/              page-level layout (MainLayout)
   features/
     <feature>/
-      index.tsx          the feature's public component and exports
+      index.ts           the only file other code imports from
+      <Feature>.tsx      the feature's main component (Header.tsx)
       components/        components used only by this feature
       hooks/             hooks used only by this feature
       utils/             pure logic: reducers, formatters, key maps
       consts/, types/    when the feature has more than a couple
+  consts/                constants shared across folders (storage keys)
   hooks/                 hooks shared by more than one feature
   i18n/                  i18n.ts and translations/en.ts
   providers/             app-wide providers and the query client
@@ -50,12 +52,12 @@ src/
 ```
 
 - **Where a thing lives is decided by who uses it.** Used by one feature: inside that feature. Used by two: lift it to `components/ui`, `hooks` or `utils`. Never lift in advance.
-- **A feature is imported only through its `index`.** No imports into another feature's `components/` or `hooks/`. `components/ui` never imports from `features`.
+- **A feature is imported only through its `index.ts`.** No imports into another feature's `components/` or `hooks/`. `components/ui` never imports from `features`.
 - **Create a subfolder when it has something to hold.** A feature with one component still gets `components/`; it does not get empty `consts/` or `types/`.
 - **Imports:** `@/` for anything outside the current folder or feature, relative paths inside it. No `../../`.
 - **Tests sit next to the file they test** (`Button.tsx`, `Button.test.tsx`). Only setup and cross-cutting checks live in `test/`.
-- **One component per file, named after it.** Hooks are `useThing.ts`. No barrel files except a feature's `index`.
-- The calculator and the tape are features: `features/calculator`, `features/tape`.
+- **One component per file, named after it.** Hooks are `useThing.ts`. No barrel files except a feature's `index.ts`, which only re-exports.
+- Features: `features/header` exists; the calculator and the tape become `features/calculator` and `features/tape`.
 
 ## Design
 

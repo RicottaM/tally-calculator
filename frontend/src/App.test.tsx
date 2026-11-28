@@ -6,7 +6,7 @@ import indexHtml from '../index.html?raw'
 import themeScript from '../public/theme.js?raw'
 import { App } from './App'
 import { setColorScheme, type ColorScheme } from '@/test/colorScheme'
-import { THEME_STORAGE_KEY } from '@/hooks/useTheme'
+import { THEME_STORAGE_KEY } from '@/consts/storage'
 
 const schemes: [ColorScheme, string][] = [
   ['light', 'Switch to dark theme'],

@@ -3,7 +3,8 @@ import { useState, type ReactNode } from 'react'
 
 import { createQueryClient, type FailureNotice } from './queryClient'
 import { useTranslation } from '@/i18n/i18n'
-import { Toast, ToastRegion } from '@/components/ui/Toast'
+import { Toast } from '@/components/ui/Toast'
+import { ToastRegion } from '@/components/ui/ToastRegion'
 
 export function Providers({ children }: { children: ReactNode }) {
   const { t } = useTranslation()

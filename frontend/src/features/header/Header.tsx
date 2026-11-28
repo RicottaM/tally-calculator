@@ -1,6 +1,6 @@
 import { useTranslation } from '@/i18n/i18n'
+import { Logo } from './components/Logo'
 import { ThemeToggle } from './components/ThemeToggle'
-import { Logo } from '@/components/ui/Logo'
 
 export function Header() {
   const { t } = useTranslation()

@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 import { z } from 'zod'
 
-import { usePersistedState } from './usePersistedState'
+import { THEME_STORAGE_KEY } from '@/consts/storage'
+import { usePersistedState } from '@/hooks/usePersistedState'
 
-export const THEME_STORAGE_KEY = 'tally.theme'
 const themeSchema = z.enum(['light', 'dark'])
 
 export type Theme = z.infer<typeof themeSchema>
