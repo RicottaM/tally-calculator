@@ -12,6 +12,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/RicottaM/tally-calculator/backend/internal/httpapi"
 )
@@ -26,6 +27,8 @@ type problem struct {
 	status        int
 	title, detail string
 }
+
+var noFrontend = fstest.MapFS{}
 
 var contractProblems = map[string]problem{
 	"not_found":              {404, "Not Found", "The requested path does not exist."},
@@ -70,7 +73,7 @@ func defaultConfig(t *testing.T) httpapi.Config {
 
 func newAPI(t *testing.T) http.Handler {
 	t.Helper()
-	return httpapi.NewHandler(defaultConfig(t), slog.New(slog.DiscardHandler))
+	return httpapi.NewHandler(defaultConfig(t), slog.New(slog.DiscardHandler), noFrontend)
 }
 
 func send(t *testing.T, handler http.Handler, req request) reply {

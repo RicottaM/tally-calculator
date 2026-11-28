@@ -81,7 +81,7 @@ func TestEachRequestIsLoggedOnceWithMethodPathStatusDurationAndRequestID(t *test
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			var logs bytes.Buffer
-			got := send(t, httpapi.NewHandler(defaultConfig(t), jsonLogger(&logs)), tc.req)
+			got := send(t, httpapi.NewHandler(defaultConfig(t), jsonLogger(&logs), noFrontend), tc.req)
 
 			var requestLines []map[string]any
 			codeLogged := tc.code == ""
