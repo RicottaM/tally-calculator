@@ -1,4 +1,3 @@
-// Command server runs the Tally HTTP server.
 package main
 
 import (
@@ -27,10 +26,7 @@ func main() {
 	}
 }
 
-// run serves until the process is asked to stop, then lets in-flight requests
-// finish.
 func run(logger *slog.Logger) error {
-	// The context is cancelled on Ctrl+C (SIGINT) or a container stop (SIGTERM).
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -43,7 +39,6 @@ func run(logger *slog.Logger) error {
 		IdleTimeout:       60 * time.Second,
 	}
 
-	// Binding first means "listening" is only logged once the port is ours.
 	var listenConfig net.ListenConfig
 	listener, err := listenConfig.Listen(ctx, "tcp", server.Addr)
 	if err != nil {
@@ -59,7 +54,6 @@ func run(logger *slog.Logger) error {
 		return err
 	case <-ctx.Done():
 	}
-	// Stop intercepting signals, so a second Ctrl+C ends the process at once.
 	stop()
 
 	logger.Info("server shutting down")
@@ -68,7 +62,6 @@ func run(logger *slog.Logger) error {
 	if err := server.Shutdown(shutdownCtx); err != nil {
 		return err
 	}
-	// Serve always returns ErrServerClosed after a clean shutdown.
 	if err := <-serveErr; !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}

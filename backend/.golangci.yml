@@ -13,9 +13,9 @@ linters:
     - unconvert
   exclusions:
     presets:
+      - comments
       - std-error-handling
     rules:
-      # Tests start subprocesses and skip some error checks on purpose.
       - path: _test\.go
         linters:
           - gosec

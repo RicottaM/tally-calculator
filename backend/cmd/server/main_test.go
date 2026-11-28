@@ -16,8 +16,6 @@ const (
 	shutdownTimeout = 10 * time.Second
 )
 
-// The criterion is about the real process and the real signal, so the test
-// builds the binary and interrupts it instead of calling into the package.
 func TestServerStartsAndShutsDownCleanlyOnSIGINT(t *testing.T) {
 	binary := filepath.Join(t.TempDir(), "server")
 	if out, err := exec.Command("go", "build", "-o", binary, ".").CombinedOutput(); err != nil {
