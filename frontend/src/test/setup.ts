@@ -6,6 +6,9 @@ import { setColorScheme } from './colorScheme'
 import { server } from './server'
 
 beforeAll(() => {
+  Element.prototype.hasPointerCapture = () => false
+  Element.prototype.setPointerCapture = () => undefined
+  Element.prototype.releasePointerCapture = () => undefined
   server.listen({ onUnhandledFrame: 'error' })
 })
 

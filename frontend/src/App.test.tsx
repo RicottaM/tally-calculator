@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import indexHtml from '../index.html?raw'
+import themeScript from '../public/theme.js?raw'
 import { App } from './App'
 import { setColorScheme, type ColorScheme } from './test/colorScheme'
 
@@ -17,16 +18,13 @@ function activeTheme() {
   return document.documentElement.getAttribute('data-theme')
 }
 
-function runInlineHeadScripts() {
+function runHeadScripts() {
   const page = new DOMParser().parseFromString(indexHtml, 'text/html')
-  const scripts = [...page.head.querySelectorAll('script:not([src])')]
-  for (const { textContent } of scripts) {
-    const script = document.createElement('script')
-    script.textContent = textContent
-    document.head.append(script)
-    script.remove()
-  }
-  return scripts.length
+  const sources = [...page.head.querySelectorAll('script:not([type="module"])')].map((script) =>
+    script.getAttribute('src'),
+  )
+  expect(sources).toEqual(['/theme.js'])
+  window.eval(themeScript)
 }
 
 async function chooseDarkThenLeave() {
@@ -98,14 +96,14 @@ describe('theme', () => {
   it('applies the stored choice before the app renders, so there is no flash', async () => {
     await chooseDarkThenLeave()
 
-    expect(runInlineHeadScripts()).toBeGreaterThan(0)
+    runHeadScripts()
     expect(activeTheme()).toBe('dark')
   })
 
   it.each(schemes)('applies a %s system preference before the app renders', (scheme) => {
     setColorScheme(scheme)
 
-    expect(runInlineHeadScripts()).toBeGreaterThan(0)
+    runHeadScripts()
     expect(activeTheme()).toBe(scheme)
   })
 })
