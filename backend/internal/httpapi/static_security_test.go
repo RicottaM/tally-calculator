@@ -38,8 +38,10 @@ func assertPolicyFitsTheApp(t *testing.T, policy string) {
 		if !strings.Contains(sources, "'self'") {
 			t.Errorf("%s %q does not allow the app's own origin (policy %q)", name, sources, policy)
 		}
-		if name == "script-src" && strings.Contains(sources, "'unsafe-inline'") {
-			t.Errorf("%s %q allows inline scripts the app does not have", name, sources)
+	}
+	for name, sources := range directives {
+		if name != "style-src-elem" && strings.Contains(sources, "'unsafe-inline'") {
+			t.Errorf("%s %q allows inline content; only style elements may be inline", name, sources)
 		}
 	}
 	if fallback := directives["default-src"]; fallback != "'none'" && fallback != "'self'" {
