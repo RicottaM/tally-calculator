@@ -21,7 +21,7 @@
   --slot: #15181a;
   --error: #b93a0b;
   --error-on-paper: #b93a0b;
-  --toast-bg: #15181a;
+  --toast-bg: #b93a0b;
   --toast-text: #ffffff;
   --logo-accent: #8e9bff;
 }
@@ -46,8 +46,6 @@
   --paper-hover: #dedbd0;
   --slot: #3a413d;
   --error: #ff9b73;
-  --toast-bg: #f1f3ef;
-  --toast-text: #101312;
   --logo-accent: #2b3fe0;
 }
 

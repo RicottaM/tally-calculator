@@ -7,7 +7,6 @@ export const en = {
     switchToLight: 'Switch to light theme',
   },
   actions: {
-    retry: 'Retry',
     reload: 'Reload',
   },
   toast: {
