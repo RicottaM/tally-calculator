@@ -25,9 +25,7 @@ export function openCalculator({ fakeTimers = false } = {}) {
   if (fakeTimers) {
     vi.useFakeTimers({ shouldAdvanceTime: true })
   }
-  const user = userEvent.setup(
-    fakeTimers ? { advanceTimers: vi.advanceTimersByTime, pointerEventsCheck: 0 } : {},
-  )
+  const user = userEvent.setup(fakeTimers ? { advanceTimers: vi.advanceTimersByTime } : {})
   render(
     <Providers>
       <Calculator />

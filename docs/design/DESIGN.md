@@ -204,7 +204,7 @@ Works anywhere on the page without clicking first, except while typing in a fiel
 | `Escape` | clear all (or close the popover if open) |
 | `↑` / `↓` | browse previous results; `↓` past the newest restores what was being typed |
 
-Keys with Ctrl, Cmd or Alt held are ignored so browser shortcuts keep working. Tab order follows the visual order. Enter means equals, also while a key of the keypad has focus; on any other focused button (theme toggle, "Keyboard shortcuts", "Retry") Enter activates that button.
+Keys with Ctrl, Cmd or Alt held are ignored so browser shortcuts keep working. Tab order follows the visual order. Enter means equals, also while a key of the keypad has focus; on any other focused button (theme toggle, "Keyboard shortcuts") Enter activates that button.
 
 ### Errors
 

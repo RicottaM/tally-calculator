@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { toasts } from '@/test/calculationProbe'
 import { answer, calculator, openCalculator, press, shownValue } from '@/test/calculatorPage'
 import { problem, result, type ErrorCode, type OperationPath } from '@/test/server'
 
@@ -48,7 +49,7 @@ describe('failures', () => {
       const alert = await within(calculator()).findByRole('alert')
       expect(alert).toHaveTextContent(message)
       expect(alert.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /Retry|Reload/ })).not.toBeInTheDocument()
+      expect(toasts()).toHaveLength(0)
 
       await press(user, '7')
       expect(shownValue()).toBe('7')

@@ -32,7 +32,7 @@ function Probe() {
 
 export function setup() {
   vi.useFakeTimers({ shouldAdvanceTime: true })
-  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime, pointerEventsCheck: 0 })
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
   render(
     <Providers>
       <Probe />
