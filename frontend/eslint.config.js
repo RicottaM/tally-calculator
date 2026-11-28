@@ -25,6 +25,10 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/test/**'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     files: ['src/**/*.tsx'],
     plugins: { i18next },
     rules: {
