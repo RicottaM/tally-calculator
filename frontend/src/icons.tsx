@@ -60,6 +60,32 @@ export function KeyboardIcon() {
   )
 }
 
+export function ScissorsIcon() {
+  return (
+    <Icon strokeWidth={1.6}>
+      <circle cx="5" cy="6" r="2.3" />
+      <circle cx="5" cy="14" r="2.3" />
+      <path d="M6.9 7.4L17 15M6.9 12.6L17 5" />
+    </Icon>
+  )
+}
+
+export function ChevronUpIcon() {
+  return (
+    <Icon size={16}>
+      <path d="M4 10l4-4 4 4" />
+    </Icon>
+  )
+}
+
+export function CloseIcon() {
+  return (
+    <Icon>
+      <path d="M5 5l10 10M15 5L5 15" />
+    </Icon>
+  )
+}
+
 export function AlertIcon() {
   return (
     <Icon size={16} strokeWidth={1.6}>

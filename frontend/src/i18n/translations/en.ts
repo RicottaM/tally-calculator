@@ -48,6 +48,14 @@ export const en = {
     up: '↑',
     down: '↓',
   },
+  tape: {
+    label: 'Tape',
+    reuse: 'Reuse result {{value}}',
+    clear: 'Clear tape',
+    all_one: '{{count}} line',
+    all_other: 'All {{count}} lines',
+    close: 'Close',
+  },
   shortcuts: {
     title: 'Keyboard shortcuts',
     digits: 'digits',

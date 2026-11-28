@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { vi } from 'vitest'
 
-import { Calculator } from '@/features/calculator'
+import { Calculator, useCalculator } from '@/features/calculator'
 import { Providers } from '@/providers/Providers'
 
 import {
@@ -20,6 +20,11 @@ function assumeFinePointer() {
     Object.assign(matchMedia(query), { matches: finePointerWithHover.test(query) })
 }
 
+function Standalone() {
+  const ignore = () => undefined
+  return <Calculator calculator={useCalculator({ onOutcome: ignore })} onBrowse={ignore} />
+}
+
 export function openCalculator({ fakeTimers = false } = {}) {
   assumeFinePointer()
   if (fakeTimers) {
@@ -28,7 +33,7 @@ export function openCalculator({ fakeTimers = false } = {}) {
   const user = userEvent.setup(fakeTimers ? { advanceTimers: vi.advanceTimersByTime } : {})
   render(
     <Providers>
-      <Calculator />
+      <Standalone />
     </Providers>,
   )
   return user

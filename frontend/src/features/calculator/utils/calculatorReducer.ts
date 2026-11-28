@@ -4,7 +4,10 @@ import type { BinaryOperator, CalculatorAction, CalculatorState } from '../types
 import { appendDigit, appendPoint, removeLast, toggleSign, withoutTrailingPoint } from './editing'
 import { binaryRequest, isUnary, unaryRequest } from './requests'
 
-type InputAction = Exclude<CalculatorAction, { type: 'resolved' | 'rejected' }>
+type InputAction = Exclude<
+  CalculatorAction,
+  { type: 'resolved' | 'rejected' | 'browse' | 'restore' }
+>
 
 export const initialState: CalculatorState = {
   value: '0',
@@ -13,19 +16,28 @@ export const initialState: CalculatorState = {
   completed: null,
   evaluation: null,
   error: null,
+  draft: null,
 }
 
 export function calculatorReducer(
   state: CalculatorState,
   action: CalculatorAction,
 ): CalculatorState {
+  const settled = { ...state, evaluation: null, draft: null }
   switch (action.type) {
     case 'resolved':
       return resolve(state, action.result)
     case 'rejected':
       return reject(state, action.code)
+    case 'browse':
+      return {
+        ...applyInput(settled, { type: 'reuse', value: action.value }),
+        draft: state.draft ?? settled,
+      }
+    case 'restore':
+      return state.draft ?? state
     default:
-      return applyInput({ ...state, evaluation: null }, action)
+      return applyInput(settled, action)
   }
 }
 
@@ -55,6 +67,8 @@ function applyInput(state: CalculatorState, action: InputAction): CalculatorStat
         : state
     case 'clear':
       return initialState
+    case 'reuse':
+      return { ...state, value: action.value, entering: false, completed: null, error: null }
   }
 }
 

@@ -75,6 +75,7 @@
   --color-toast-bg: var(--toast-bg);
   --color-toast-text: var(--toast-text);
   --color-logo-accent: var(--logo-accent);
+  --drop-shadow-tape: 0 6px 14px rgba(21, 24, 26, 0.1);
   --shadow-popover: 0 12px 32px rgba(21, 24, 26, 0.18);
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;

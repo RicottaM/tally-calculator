@@ -11,7 +11,7 @@ paths:
 - Zod validates API responses and data read from `localStorage`.
 - Calculator state is a pure reducer, tested without rendering. No global state library.
 - Accessible primitives (Radix UI or equivalent) for the popover, the mobile sheet and the toast.
-- Motion for the tape animations in `DESIGN.md`. A plain fade or slide (toast, popover) is a CSS keyframe. All of it is disabled under `prefers-reduced-motion`.
+- No animation library. The few animations in `DESIGN.md` (key press, toast, popover) are CSS, disabled under `prefers-reduced-motion`. The tape is not animated.
 - Fonts are self-hosted.
 - **One place maps failures to UI behavior**, and every case is handled on its own: each contract error code, and each client-side failure (network, timeout, invalid response), has its own entry, message and channel. No shared fallback branch; the mapping is exhaustive, so a new code fails the type check. Input errors render inline at the display, unexpected failures raise a toast. Components contain no try/catch for API errors.
 - **No text in components.** Every visible string and accessible name goes through `t()` from the translation setup; copy lives in the translation resources and nowhere else, including words kept in constant tables (key caps such as "Enter"). Only mathematical symbols and digits may be literals. Keys are typed. A lint rule rejects string literals in JSX.
@@ -32,7 +32,7 @@ src/
     schema/              contract.d.ts (generated) and the Zod response schemas
   components/
     ui/                  shared primitives with no feature knowledge (Button, IconButton, Toast)
-    layout/              page-level layout (MainLayout)
+    layout/              page-level layout (MainLayout) and the wiring between features (Workspace)
   features/
     <feature>/
       index.ts           the only file other code imports from
@@ -57,7 +57,7 @@ src/
 - **Imports:** `@/` for anything outside the current folder or feature, relative paths inside it. No `../../`.
 - **Tests sit next to the file they test** (`Button.tsx`, `Button.test.tsx`), and so do fixtures used by one group of tests. Only setup, page helpers and cross-cutting checks live in `test/`.
 - **One component per file, named after it.** Hooks are `useThing.ts`. No barrel files except a feature's `index.ts`, which only re-exports.
-- Features: `features/header` exists; the calculator and the tape become `features/calculator` and `features/tape`.
+- Features: `features/header`, `features/calculator`, `features/tape`. Features do not import each other's state: `components/layout/Workspace.tsx` creates the tape and the calculator and connects them through props and callbacks.
 
 ## Design
 

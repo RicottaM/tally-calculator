@@ -10,6 +10,7 @@ const point: CalculatorAction = { type: 'decimalPoint' }
 const sign: CalculatorAction = { type: 'toggleSign' }
 const backspace: CalculatorAction = { type: 'backspace' }
 const clear: CalculatorAction = { type: 'clear' }
+const reuse: CalculatorAction = { type: 'reuse', value: '930' }
 
 const transitions: Transition[] = [
   ['initial', seven, { value: '7', entering: true }],
@@ -51,6 +52,14 @@ const transitions: Transition[] = [
   ['result', clear, states.initial],
   ['unaryOperand', clear, states.initial],
   ['failed', clear, states.initial],
+
+  ['initial', reuse, { value: '930' }],
+  ['typing', reuse, { value: '930', entering: false }],
+  ['operatorChosen', reuse, { value: '930' }],
+  ['secondOperand', reuse, { value: '930', entering: false }],
+  ['result', reuse, { value: '930', completed: null }],
+  ['unaryOperand', reuse, { value: '930', completed: null }],
+  ['failed', reuse, { value: '930', error: null }],
 ]
 
 const edits: [string, string, CalculatorAction, string][] = [
@@ -76,6 +85,27 @@ describe('calculator reducer: entering a number', () => {
     const typing = state({ value, entering: true })
 
     expect(calculatorReducer(typing, action)).toEqual({ ...typing, value: expected })
+  })
+
+  it('keeps what was being typed while results are browsed, and puts it back', () => {
+    const browsed = calculatorReducer(states.secondOperand, { type: 'browse', value: '930' })
+    const further = calculatorReducer(browsed, { type: 'browse', value: '0.3' })
+
+    expect(browsed).toEqual({
+      ...states.secondOperand,
+      value: '930',
+      entering: false,
+      draft: states.secondOperand,
+    })
+    expect(further.draft).toEqual(states.secondOperand)
+    expect(calculatorReducer(further, { type: 'restore' })).toEqual(states.secondOperand)
+  })
+
+  it('ends browsing on any other key, and has nothing to restore without it', () => {
+    const browsed = calculatorReducer(states.typing, { type: 'browse', value: '930' })
+
+    expect(calculatorReducer(browsed, seven).draft).toBeNull()
+    expect(calculatorReducer(states.typing, { type: 'restore' })).toEqual(states.typing)
   })
 
   it('types a number digit by digit', () => {

@@ -32,6 +32,12 @@ export type InlineFailureCode = {
   [Code in FailureCode]: (typeof failureHandling)[Code] extends { channel: 'inline' } ? Code : never
 }[FailureCode]
 
-export function isInlineFailure(code: FailureCode): code is InlineFailureCode {
-  return failureHandling[code].channel === 'inline'
+const inlineCodes = new Set<string>(
+  Object.entries(failureHandling)
+    .filter(([, handling]) => handling.channel === 'inline')
+    .map(([code]) => code),
+)
+
+export function isInlineFailure(code: string): code is InlineFailureCode {
+  return inlineCodes.has(code)
 }
