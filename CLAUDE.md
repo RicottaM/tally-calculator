@@ -59,10 +59,10 @@ Treat these as fixed. If you find a concrete problem with one, raise it instead 
 
 ### API
 
-- Versioned under `/api/v1`: one calculation endpoint (operation name plus operands as decimal strings, result as a decimal string) and a health endpoint. Binary and unary operations share one schema.
+- Versioned under `/api/v1`: one `POST` endpoint per operation (`/add`, `/subtract`, `/multiply`, `/divide`, `/power`, `/sqrt`, `/percent`), each taking named decimal strings and returning `{"result": "..."}`, plus a health endpoint.
 - Operations: add, subtract, multiply, divide, power, square root, percent. Percent is unary: `x %` is `x / 100`.
 - One error format for every failure: RFC 9457 problem details extended with a stable machine-readable `code`. One middleware produces it; handlers return typed errors. A panic yields a clean JSON 500. No internal details in messages.
-- Input errors (division by zero, square root of a negative, out-of-range result, invalid or missing operand, unknown operation, malformed JSON) are distinguished from server errors by status code and `code`.
+- Input errors (division by zero, square root of a negative, invalid exponent, out-of-range result, invalid operand, malformed JSON) are distinguished from server errors by status code and `code`.
 
 ## Layer rules
 
