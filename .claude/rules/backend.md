@@ -10,6 +10,17 @@ paths:
 - Hardening: request body size limit; read, write and idle timeouts; operand length limit; bounds on exponents and result size; security headers including a content security policy; request IDs; panic recovery; graceful shutdown. Rate limiting is out of scope.
 - Tests: table-driven unit tests for `calculator`, `httptest` tests for handlers and middleware, at least one fuzz test on operand parsing. Race detector on. `go vet` and `golangci-lint` clean.
 
+## Reusable building blocks
+
+Write each of these once and use it everywhere. Do not add others without a second caller.
+
+- **Handler adapter.** Handlers are `func(w http.ResponseWriter, r *http.Request) error`. One adapter wraps them into `http.Handler` and is the only code that writes an error response.
+- **Typed errors with a code.** Domain failures are sentinel errors in `calculator` (`ErrDivisionByZero`, ...), matched with `errors.Is`. One table maps each to its contract code and status.
+- **`decodeJSON` and `writeJSON`.** One strict decoder (size limit, unknown fields rejected, no trailing data) and one encoder, shared by every endpoint.
+- **Middleware.** Every middleware is `func(http.Handler) http.Handler`; one `chain` helper applies them in order.
+- **Constructor injection.** Dependencies (logger, configuration) are passed to constructors such as `NewHandler(...)`. No package-level state.
+- **Configuration.** One struct, loaded and validated once at startup.
+
 ## Conventions
 
 - Errors are values: return them, wrap with `fmt.Errorf("...: %w", err)` when adding context, compare with `errors.Is` and `errors.As`. Never panic for an expected failure.

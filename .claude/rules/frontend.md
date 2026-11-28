@@ -25,6 +25,16 @@ paths:
 
 Responsive essentials: one column below 768 px with the keypad at the bottom and a three-line tape peek that opens a full tape sheet; two columns from 768 px; fluid in between; works from 320 px; no horizontal scrolling; touch targets at least 44 px; the keyboard shortcuts button only on devices with a fine pointer and hover.
 
+## Reusable building blocks
+
+Write each of these once and use it everywhere. Do not add others without a second caller.
+
+- **API client.** One typed client built on the generated contract types is the only code that calls `fetch`. It sets headers and the timeout, validates responses with Zod, and turns every failure into one `ApiError` type carrying the contract code.
+- **Query hooks.** Components never call the client or `useMutation` directly. Each server interaction is a custom hook (`useCalculate`), so query configuration lives in one place.
+- **Persisted state.** One hook reads and writes `localStorage` through a Zod schema with a fallback. The tape and the theme both use it.
+- **UI primitives.** Buttons, icon buttons and keys are built from shared primitives in the UI folder, with variants as props. A feature never restyles a raw `button`.
+- **Feature boundary.** A feature exposes what others may use through its `index.ts`. No imports into another feature's internals.
+
 ## Conventions
 
 - Components are named exports in files named after them. One component per file unless a helper is used only there.
