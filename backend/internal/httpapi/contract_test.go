@@ -34,7 +34,7 @@ func exampleOf(want problem) *regexp.Regexp {
 	for i, line := range lines {
 		lines[i] = regexp.QuoteMeta(line)
 	}
-	return regexp.MustCompile(strings.Join(lines, `\n\s*`))
+	return regexp.MustCompile(strings.Join(lines, `\n\s*`) + `\n`)
 }
 
 func knownProblems() []problem {
