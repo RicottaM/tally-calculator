@@ -17,6 +17,8 @@ You do not remember earlier sessions. The repository carries the memory. Before 
 - Everything in the repository (files, commits, issues, pull requests) is in English. Reply to the user in the language they write in.
 - Do not rely on memory for library versions, APIs or tool configuration formats. Check current official documentation, use the latest stable versions, pin them, and do not adopt a release less than two weeks old.
 - Use the `gh` CLI for all GitHub operations. No MCP servers.
+- Stage files by name. Never `git add -A` or `git add .`: a branch may not have the ignore rules yet.
+- Write for people: pull request descriptions, review comments and replies are short and plain, the way a colleague would write them.
 - The user must be able to explain every file. Prefer the obvious solution; in Go, prefer the standard library and plain idioms over abstractions.
 
 ### Workflow
@@ -27,7 +29,7 @@ One issue, one branch, one pull request, squash merge. Conventional Commits.
 |---|---|
 | `/spec <requirement>` | Turns a requirement into a GitHub issue with testable acceptance criteria. |
 | `/implement <issue>` | Branch, failing tests first (written by the `test-author` agent from the criteria), implementation, full checks, pull request, review. Then stops. |
-| `/review <pull request>` | The `reviewer` agent reviews the diff against the criteria and conventions and posts its findings as a comment. |
+| `/review <pull request>` | The `reviewer` agent reviews the diff against the criteria and conventions and leaves short inline comments. |
 | `/verify [base URL]` | Runs the smoke test against a running instance (default: the local container). |
 
 The two agents exist for context isolation: `test-author` never reads the implementation, so its tests check requirements; `reviewer` never sees the implementation conversation, so it judges the diff on its own.
@@ -62,37 +64,22 @@ Treat these as fixed. If you find a concrete problem with one, raise it instead 
 - One error format for every failure: RFC 9457 problem details extended with a stable machine-readable `code`. One middleware produces it; handlers return typed errors. A panic yields a clean JSON 500. No internal details in messages.
 - Input errors (division by zero, square root of a negative, out-of-range result, invalid or missing operand, unknown operation, malformed JSON) are distinguished from server errors by status code and `code`.
 
-### Backend (Go)
+## Layer rules
 
-- `net/http` routing and `log/slog` logging. No web framework.
-- Layout: a pure `calculator` package with no HTTP knowledge, a thin HTTP layer (handlers, middleware, error mapping), and `cmd/` for wiring. Adding an operation touches the contract, one place in `calculator`, and tests.
-- Hardening: request body size limit; read, write and idle timeouts; operand length limit; bounds on exponents and result size; security headers including a content security policy; request IDs; panic recovery; graceful shutdown. Rate limiting is out of scope.
-- Tests: table-driven unit tests for `calculator`, `httptest` tests for handlers and middleware, at least one fuzz test on operand parsing. Race detector on. `go vet` and `golangci-lint` clean.
+Conventions that apply to one layer live in `.claude/rules/` and load only when you work on matching files. Keep this file for what every task needs, and put new layer-specific conventions there.
 
-### Frontend
+| File | Applies to |
+|---|---|
+| `.claude/rules/backend.md` | `backend/**/*` |
+| `.claude/rules/frontend.md` | `frontend/**/*` |
 
-- Vite, React, TypeScript in strict mode.
-- Tailwind CSS with the tokens from `DESIGN.md` as CSS custom properties mapped into the theme. **No raw hex values in components.**
-- TanStack Query for the calculation (a mutation). No automatic retries on 4xx.
-- Zod validates API responses and data read from `localStorage`.
-- Calculator state is a pure reducer, tested without rendering. No global state library.
-- Accessible primitives (Radix UI or equivalent) for the popover, the mobile sheet and the toast.
-- Motion for the animations in `DESIGN.md`, all disabled under `prefers-reduced-motion`.
-- Fonts are self-hosted.
-- **One place maps API error codes to UI behavior**: input errors render inline at the display, unexpected failures raise a toast with Retry. Components contain no try/catch for API errors.
-- Feature-based folders: the calculator feature (reducer, hooks, components), an API layer (generated types, client, error mapping), shared UI primitives.
-- Tests: Vitest and Testing Library, MSW mocking the API from the contract. Reducer covered exhaustively, plus the keyboard map, the error mapping and the main user flows. Query by role and accessible name.
-- No router, form library or component kit. Every dependency must be justifiable in one sentence in the README.
-
-### Design
-
-`docs/design/DESIGN.md` is the source of truth for the UI. Read it, and the mockups in `docs/design/reference/`, before writing UI code. Implement the design; do not redesign it. The mockups are canvas exports: take values and interaction logic from them, never their runtime tags or their in-browser float arithmetic. When the specification and a mockup disagree, the specification wins.
-
-Responsive essentials: one column below 768 px with the keypad at the bottom and a three-line tape peek that opens a full tape sheet; two columns from 768 px; fluid in between; works from 320 px; no horizontal scrolling; touch targets at least 44 px; the keyboard shortcuts button only on devices with a fine pointer and hover.
+If you review or plan a change without opening its files (for example from a diff), read the rule files for the paths it touches.
 
 ## Quality bar
 
-Readable before clever. Small functions with one job. Each piece of knowledge lives in exactly one place: the contract, the tokens, the error codes. Names say what things are. No dead code, no commented-out code, no TODO without an issue. Comments explain why, not what. No premature abstraction: this is a small app and should look like one.
+Readable before clever. Small functions with one job. Each piece of knowledge lives in exactly one place: the contract, the tokens, the error codes. Names say what things are. No dead code and no TODO without an issue. **No comments in code**: when code needs explaining, rename or restructure it until it does not. The only exceptions are directives a tool reads (`//go:embed`, `//nolint`, `eslint-disable`), and each of those is a last resort. No premature abstraction: this is a small app and should look like one.
+
+**Keep files under about 150 lines.** A file that grows past that usually holds more than one responsibility: split it along that line, not at an arbitrary point. Exceptions are files where length is not complexity: generated code, the OpenAPI specification, lockfiles, and tables of test cases. Anything else over the limit needs a reason you could say out loud.
 
 ## Commands
 
