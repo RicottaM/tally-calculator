@@ -182,6 +182,19 @@ describe('useCalculate inside the app providers', () => {
     expect(requests).toHaveLength(2)
   })
 
+  it('replaces the toast when a retry fails for a different reason', async () => {
+    let reachable = false
+    answer(() => (reachable ? problem('internal_error') : HttpResponse.error()))
+    const { user, calculate } = setup()
+
+    await calculate()
+    reachable = true
+    await user.click(await screen.findByRole('button', { name: 'Retry' }))
+
+    expect(await screen.findByText('The calculation service ran into a problem')).toBeVisible()
+    expect(toasts()).toHaveLength(1)
+  })
+
   it('repeats the same request on Retry and removes the toast once it succeeds', async () => {
     let healthy = false
     answer(() => (healthy ? result('32.4975') : problem('internal_error')))

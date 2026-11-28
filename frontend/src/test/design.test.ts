@@ -173,6 +173,10 @@ describe('global rules', () => {
     }
   })
 
+  it('keeps the global focus ring in the base layer so a component can override it', () => {
+    expect(css).toMatch(/@layer base\s*\{\s*:focus-visible\s*\{/)
+  })
+
   it('never sizes anything with vh', () => {
     expect(everything).not.toMatch(/\d(?:vh|svh|lvh)\b|\b(?:min-)?h-screen\b/)
   })
