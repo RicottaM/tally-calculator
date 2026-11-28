@@ -184,7 +184,8 @@ describe('useCalculate inside the app providers', () => {
 
   it('replaces the toast when a retry fails for a different reason', async () => {
     let reachable = false
-    answer(() => (reachable ? problem('internal_error') : HttpResponse.error()))
+    const unreachable = () => HttpResponse.error() as OperationResponse
+    answer(() => (reachable ? problem('internal_error') : unreachable()))
     const { user, calculate } = setup()
 
     await calculate()

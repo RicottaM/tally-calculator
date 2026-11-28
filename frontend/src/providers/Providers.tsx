@@ -12,7 +12,10 @@ export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() =>
     createQueryClient({
       onFailure: (notice) => {
-        setNotices((current) => [...without(current, notice.code), notice])
+        setNotices((current) => [
+          ...current.filter((shown) => shown.action !== notice.action),
+          notice,
+        ])
       },
       onRecovery: () => {
         setNotices((current) => current.filter((notice) => notice.action !== 'retry'))
