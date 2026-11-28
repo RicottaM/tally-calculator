@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
-const goServer = 'http://localhost:8080'
+const goServer = `http://localhost:${process.env.PORT ?? '8080'}`
 
 export default defineConfig({
   plugins: [react()],

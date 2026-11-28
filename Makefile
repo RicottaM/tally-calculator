@@ -1,5 +1,7 @@
 export GOTOOLCHAIN := go$(shell awk '/^go /{print $$2}' backend/go.mod)
 
+export PORT ?= 8080
+
 GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 .DEFAULT_GOAL := help
@@ -12,7 +14,7 @@ install: ## Install dependencies for both layers
 	cd backend && go mod download
 	cd frontend && npm ci
 
-dev: ## Run the Go server (:8080) and the Vite dev server (:5173) together
+dev: ## Run the Go server (PORT, default 8080) and the Vite dev server (:5173) together
 	@$(MAKE) -j2 dev-backend dev-frontend
 
 dev-backend:
