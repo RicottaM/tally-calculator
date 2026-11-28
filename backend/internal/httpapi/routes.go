@@ -3,6 +3,7 @@ package httpapi
 import (
 	"log/slog"
 	"net/http"
+	"path"
 
 	"github.com/RicottaM/tally-calculator/backend/internal/calculator"
 )
@@ -16,17 +17,17 @@ type api struct {
 func NewHandler(cfg Config, logger *slog.Logger) http.Handler {
 	api := &api{cfg: cfg, logger: logger, mux: http.NewServeMux()}
 
-	api.route(http.MethodPost, "/api/v1/add", api.operation(binary(calculator.Add), "a", "b"))
-	api.route(http.MethodPost, "/api/v1/subtract", api.operation(binary(calculator.Subtract), "a", "b"))
-	api.route(http.MethodPost, "/api/v1/multiply", api.operation(binary(calculator.Multiply), "a", "b"))
-	api.route(http.MethodPost, "/api/v1/divide", api.operation(binary(calculator.Divide), "a", "b"))
-	api.route(http.MethodPost, "/api/v1/power", api.operation(binary(calculator.Power), "base", "exponent"))
-	api.route(http.MethodPost, "/api/v1/sqrt", api.operation(unary(calculator.Sqrt), "value"))
-	api.route(http.MethodPost, "/api/v1/percent", api.operation(unary(calculator.Percent), "value"))
+	api.route(http.MethodPost, "/api/v1/add", api.binary(calculator.Add, "a", "b"))
+	api.route(http.MethodPost, "/api/v1/subtract", api.binary(calculator.Subtract, "a", "b"))
+	api.route(http.MethodPost, "/api/v1/multiply", api.binary(calculator.Multiply, "a", "b"))
+	api.route(http.MethodPost, "/api/v1/divide", api.binary(calculator.Divide, "a", "b"))
+	api.route(http.MethodPost, "/api/v1/power", api.binary(calculator.Power, "base", "exponent"))
+	api.route(http.MethodPost, "/api/v1/sqrt", api.unary(calculator.Sqrt, "value"))
+	api.route(http.MethodPost, "/api/v1/percent", api.unary(calculator.Percent, "value"))
 	api.route(http.MethodGet, "/api/v1/health", health)
 	api.mux.Handle("/", Adapt(logger, notFound))
 
-	return Middleware(logger)(api.mux)
+	return Middleware(logger)(api.cleanPathsOnly(api.mux))
 }
 
 func (api *api) route(method, path string, handler HandlerFunc) {
@@ -46,4 +47,14 @@ func health(w http.ResponseWriter, _ *http.Request) error {
 
 func notFound(http.ResponseWriter, *http.Request) error {
 	return errNotFound
+}
+
+func (api *api) cleanPathsOnly(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if path.Clean(r.URL.Path) != r.URL.Path {
+			Adapt(api.logger, notFound).ServeHTTP(w, r)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }

@@ -86,7 +86,7 @@ func logRequests(logger *slog.Logger) func(http.Handler) http.Handler {
 				"method", r.Method,
 				"path", r.URL.Path,
 				"status", recorder.status,
-				"duration", time.Since(started).String(),
+				"duration", time.Since(started),
 				"request_id", stateOf(r.Context()).id,
 			}
 			if code := stateOf(r.Context()).code; code != "" {

@@ -9,6 +9,7 @@ const (
 	defaultPort         = 8080
 	defaultMaxBodyBytes = 1024
 	maxPort             = 65535
+	maxBodyBytesCeiling = 1 << 20
 )
 
 type Config struct {
@@ -21,7 +22,7 @@ func LoadConfig(getenv func(string) string) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	maxBodyBytes, err := intFromEnv(getenv, "MAX_BODY_BYTES", defaultMaxBodyBytes, 1, 1<<20)
+	maxBodyBytes, err := intFromEnv(getenv, "MAX_BODY_BYTES", defaultMaxBodyBytes, 1, maxBodyBytesCeiling)
 	if err != nil {
 		return Config{}, err
 	}

@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -16,15 +17,16 @@ func decodeFields(w http.ResponseWriter, r *http.Request, maxBytes int64, names 
 	if err != nil || mediaType != jsonMediaType {
 		return nil, errUnsupportedMediaType
 	}
-	if r.ContentLength > maxBytes {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBytes))
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
 		return nil, payloadTooLargeError{limit: maxBytes}
 	}
-	fields, err := readObject(json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBytes)), names)
 	if err != nil {
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
-			return nil, payloadTooLargeError{limit: maxBytes}
-		}
+		return nil, errMalformedRequest
+	}
+	fields, err := readObject(json.NewDecoder(bytes.NewReader(body)), names)
+	if err != nil {
 		return nil, errMalformedRequest
 	}
 	values := make([]string, len(names))
@@ -55,7 +57,7 @@ func readObject(decoder *json.Decoder, names []string) (map[string]string, error
 		return nil, err
 	}
 	if _, err := decoder.Token(); !errors.Is(err, io.EOF) {
-		return nil, errors.Join(errMalformedRequest, err)
+		return nil, errMalformedRequest
 	}
 	if len(fields) != len(names) {
 		return nil, errMalformedRequest
