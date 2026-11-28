@@ -23,6 +23,7 @@ func TestLoadConfigReadsTheEnvironmentWithSafeDefaults(t *testing.T) {
 		{name: "port is not a number", env: map[string]string{"PORT": "abc"}, wantErr: "PORT"},
 		{name: "port is fractional", env: map[string]string{"PORT": "80.5"}, wantErr: "PORT"},
 		{name: "port is negative", env: map[string]string{"PORT": "-1"}, wantErr: "PORT"},
+		{name: "port is zero", env: map[string]string{"PORT": "0"}, wantErr: "PORT"},
 		{name: "port is above 65535", env: map[string]string{"PORT": "70000"}, wantErr: "PORT"},
 		{name: "body limit is not a number", env: map[string]string{"MAX_BODY_BYTES": "1k"}, wantErr: "MAX_BODY_BYTES"},
 		{name: "body limit is zero", env: map[string]string{"MAX_BODY_BYTES": "0"}, wantErr: "MAX_BODY_BYTES"},

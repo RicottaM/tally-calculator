@@ -64,6 +64,8 @@ func TestEndpointsReturnTheContractErrorForEveryCode(t *testing.T) {
 		{"null field", post("/api/v1/percent", `{"value":null}`), "malformed_request"},
 		{"trailing object", post("/api/v1/add", `{"a":"1","b":"2"}{}`), "malformed_request"},
 		{"trailing text", post("/api/v1/add", `{"a":"1","b":"2"} x`), "malformed_request"},
+		{"field names in another case", post("/api/v1/add", `{"A":"1","B":"2"}`), "malformed_request"},
+		{"repeated field", post("/api/v1/add", `{"a":"1","a":"5","b":"2"}`), "malformed_request"},
 		{"missing field wins over invalid operand", post("/api/v1/add", `{"a":"abc"}`), "malformed_request"},
 		{"exponent notation", post("/api/v1/add", `{"a":"1e3","b":"2"}`), "invalid_operand"},
 		{"leading plus", post("/api/v1/subtract", `{"a":"+5","b":"2"}`), "invalid_operand"},
