@@ -27,6 +27,7 @@ var (
 	maxAge   = regexp.MustCompile(`max-age=(\d+)`)
 	frontend = fstest.MapFS{
 		"index.html":    {Data: []byte("<!doctype html><title>Tally</title>")},
+		".gitkeep":      {Data: []byte{}},
 		"theme.js":      {Data: []byte("document.documentElement.dataset.theme = 'light'")},
 		"favicon.svg":   {Data: []byte(`<svg xmlns="http://www.w3.org/2000/svg"/>`)},
 		scriptAsset[1:]: {Data: []byte("console.log('tally')")},
@@ -117,6 +118,7 @@ func TestRequestsOutsideTheFrontendFilesGetTheJSONErrorFormat(t *testing.T) {
 		{"unknown asset", site, get("/assets/index-00000000.js"), "not_found"},
 		{"unknown page is not a client-side route", site, get("/history"), "not_found"},
 		{"directory listing", site, get("/assets/"), "not_found"},
+		{"hidden file", site, get("/.gitkeep"), "not_found"},
 		{"root of an empty frontend", empty, get("/"), "not_found"},
 		{"asset of an empty frontend", empty, get(scriptAsset), "not_found"},
 		{"parent directory", onDisk, get("/../secret.txt"), "not_found"},
