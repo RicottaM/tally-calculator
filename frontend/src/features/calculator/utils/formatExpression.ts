@@ -6,12 +6,12 @@ import { formatDisplay } from './formatDisplay'
 
 export function formatExpression({ completed, pending }: CalculatorState) {
   if (completed) {
-    return `${describe(completed)} ${EQUALS_SYMBOL}`
+    return `${formatRequest(completed)} ${EQUALS_SYMBOL}`
   }
   return pending ? `${formatDisplay(pending.left)} ${OPERATOR_SYMBOLS[pending.operator]}` : ''
 }
 
-function describe(request: CalculationRequest) {
+export function formatRequest(request: CalculationRequest) {
   switch (request.operation) {
     case 'sqrt':
       return `${ROOT_SYMBOL}${formatDisplay(request.operands.value)}`

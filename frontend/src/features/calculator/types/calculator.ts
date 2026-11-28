@@ -24,6 +24,10 @@ export interface CalculatorState {
   error: InlineFailureCode | null
 }
 
+export type CalculationOutcome = { expression: string } & (
+  { result: string } | { error: InlineFailureCode }
+)
+
 export type CalculatorAction =
   | { type: 'digit'; digit: Digit }
   | { type: 'decimalPoint' }
@@ -33,5 +37,6 @@ export type CalculatorAction =
   | { type: 'unary'; operation: UnaryOperation }
   | { type: 'equals' }
   | { type: 'clear' }
+  | { type: 'reuse'; value: string }
   | { type: 'resolved'; result: string }
   | { type: 'rejected'; code: InlineFailureCode }

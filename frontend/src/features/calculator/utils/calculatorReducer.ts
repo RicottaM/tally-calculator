@@ -55,6 +55,8 @@ function applyInput(state: CalculatorState, action: InputAction): CalculatorStat
         : state
     case 'clear':
       return initialState
+    case 'reuse':
+      return { ...state, value: action.value, entering: false, completed: null, error: null }
   }
 }
 
