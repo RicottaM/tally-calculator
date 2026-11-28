@@ -52,7 +52,8 @@ export const en = {
     label: 'Tape',
     reuse: 'Reuse result {{value}}',
     clear: 'Clear tape',
-    all: 'All {{total}} lines',
+    all_one: '{{count}} line',
+    all_other: 'All {{count}} lines',
     close: 'Close',
   },
   shortcuts: {

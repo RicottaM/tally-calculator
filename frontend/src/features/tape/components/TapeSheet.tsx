@@ -1,5 +1,5 @@
 import { Dialog } from 'radix-ui'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode, type RefObject } from 'react'
 
 import { IconButton } from '@/components/ui/IconButton'
 import { TextButton } from '@/components/ui/TextButton'
@@ -8,18 +8,20 @@ import { ChevronUpIcon, CloseIcon } from '@/icons'
 
 interface TapeSheetProps {
   total: number
+  focusWithoutTrigger: RefObject<HTMLElement | null>
   children: (close: () => void) => ReactNode
 }
 
-export function TapeSheet({ total, children }: TapeSheetProps) {
+export function TapeSheet({ total, focusWithoutTrigger, children }: TapeSheetProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <TextButton>
-          {t('tape.all', { total })}
+        <TextButton ref={trigger}>
+          {t('tape.all', { count: total })}
           <ChevronUpIcon />
         </TextButton>
       </Dialog.Trigger>
@@ -27,6 +29,12 @@ export function TapeSheet({ total, children }: TapeSheetProps) {
         <Dialog.Overlay className="fixed inset-0 z-20 bg-slot/50" />
         <Dialog.Content
           aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            if (!trigger.current) {
+              event.preventDefault()
+              focusWithoutTrigger.current?.focus()
+            }
+          }}
           className="fixed inset-x-0 bottom-0 z-20 flex max-h-[85dvh] flex-col gap-3 rounded-t-2xl bg-bg px-4 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] font-sans text-text outline-none"
         >
           <div className="flex items-center justify-between">

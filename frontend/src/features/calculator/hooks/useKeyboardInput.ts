@@ -1,19 +1,30 @@
 import { useEffect, useEffectEvent, type RefObject } from 'react'
 
-import type { CalculatorAction } from '../types/calculator'
-import { actionForKey } from '../utils/keyboardMap'
+import type { BrowseDirection, CalculatorAction } from '../types/calculator'
+import { actionForKey, directionForKey } from '../utils/keyboardMap'
+
+interface KeyboardHandlers {
+  onAction: (action: CalculatorAction) => void
+  onBrowse: (direction: BrowseDirection) => void
+}
 
 export function useKeyboardInput(
-  press: (action: CalculatorAction) => void,
+  { onAction, onBrowse }: KeyboardHandlers,
   keypad: RefObject<HTMLElement | null>,
 ) {
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     const action = actionForKey(event)
-    if (!action || event.defaultPrevented || activatesAnotherControl(event, keypad.current)) {
+    const direction = directionForKey(event)
+    if (event.defaultPrevented || activatesAnotherControl(event, keypad.current)) {
       return
     }
-    event.preventDefault()
-    press(action)
+    if (action) {
+      event.preventDefault()
+      onAction(action)
+    } else if (direction) {
+      event.preventDefault()
+      onBrowse(direction)
+    }
   })
 
   useEffect(() => {

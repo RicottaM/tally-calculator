@@ -1,8 +1,11 @@
+import { useRef } from 'react'
+
 import { useTranslation } from '@/i18n/i18n'
 
 import { ClearTapeButton } from './components/ClearTapeButton'
 import { TapeRoll } from './components/TapeRoll'
 import { TapeSheet } from './components/TapeSheet'
+import { THREE_ROWS } from './consts/layout'
 import type { TapeLine } from './utils/tapeSchema'
 
 interface TapeProps {
@@ -14,13 +17,19 @@ interface TapeProps {
 
 export function Tape({ lines, selected, onReuse, onClear }: TapeProps) {
   const { t } = useTranslation()
+  const region = useRef<HTMLElement>(null)
   const total = lines.length
 
   return (
-    <section aria-label={t('tape.label')} className="flex h-full min-h-0 flex-col justify-end">
+    <section
+      ref={region}
+      tabIndex={-1}
+      aria-label={t('tape.label')}
+      className="flex h-full min-h-0 flex-col justify-end"
+    >
       {total > 0 && (
         <div className="flex shrink-0 justify-end md:hidden">
-          <TapeSheet total={total}>
+          <TapeSheet total={total} focusWithoutTrigger={region}>
             {(close) => (
               <>
                 <TapeRoll
@@ -32,7 +41,12 @@ export function Tape({ lines, selected, onReuse, onClear }: TapeProps) {
                     close()
                   }}
                 />
-                <ClearTapeButton onClear={onClear} />
+                <ClearTapeButton
+                  onClear={() => {
+                    close()
+                    onClear()
+                  }}
+                />
               </>
             )}
           </TapeSheet>
@@ -41,7 +55,7 @@ export function Tape({ lines, selected, onReuse, onClear }: TapeProps) {
       <TapeRoll
         lines={lines}
         selected={selected}
-        className="max-h-[158px] md:h-[539px] md:max-h-none"
+        className={`${THREE_ROWS} md:h-[539px] md:max-h-none`}
         onReuse={onReuse}
       />
       <div aria-hidden="true" className="relative z-1 -mt-3 h-3.5 shrink-0 rounded-full bg-slot" />

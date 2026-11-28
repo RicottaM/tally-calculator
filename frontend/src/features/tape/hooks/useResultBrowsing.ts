@@ -1,65 +1,30 @@
-import { useEffect, useEffectEvent, useState } from 'react'
-
-import type { CalculatorController } from '@/features/calculator'
+import { useState } from 'react'
 
 import { isPrinted, type TapeLine } from '../utils/tapeSchema'
 
-interface Browsing {
-  index: number
-  draft: string
-  state: CalculatorController['state']
+interface ResultBrowsing {
+  lines: TapeLine[]
+  browsing: boolean
+  onShow: (value: string) => void
+  onRestore: () => void
 }
 
-const STEPS = new Map([
-  ['ArrowUp', 'older'],
-  ['ArrowDown', 'newer'],
-] as const)
-
-export function useResultBrowsing(lines: TapeLine[], calculator: CalculatorController) {
-  const [browsing, setBrowsing] = useState<Browsing | null>(null)
-  const current = browsing?.state === calculator.state ? browsing : null
-
-  function show(index: number, draft: string) {
-    const line = lines[index]
-    if (line && isPrinted(line)) {
-      const state = calculator.press({ type: 'reuse', value: line.result })
-      setBrowsing({ index, draft, state })
-    }
-  }
+export function useResultBrowsing({ lines, browsing, onShow, onRestore }: ResultBrowsing) {
+  const [shown, setShown] = useState<number>()
+  const selected = browsing ? shown : undefined
 
   function step(direction: 'older' | 'newer') {
-    const printed = lines.flatMap((line, index) => (isPrinted(line) ? [index] : []))
-    if (!current) {
-      const newest = printed.at(-1)
-      if (direction === 'older' && newest !== undefined) {
-        show(newest, calculator.state.value)
-      }
-      return
-    }
-    const position = printed.indexOf(current.index)
-    const target = printed[direction === 'older' ? position - 1 : position + 1]
-    if (target !== undefined) {
-      show(target, current.draft)
-    } else if (direction === 'newer') {
-      calculator.press({ type: 'reuse', value: current.draft })
-      setBrowsing(null)
+    const printed = lines.flatMap((line, position) => (isPrinted(line) ? [position] : []))
+    const current = selected === undefined ? printed.length : printed.indexOf(selected)
+    const target = printed[direction === 'older' ? current - 1 : current + 1]
+    const line = target === undefined ? undefined : lines[target]
+    if (line && isPrinted(line)) {
+      setShown(target)
+      onShow(line.result)
+    } else if (direction === 'newer' && selected !== undefined) {
+      onRestore()
     }
   }
 
-  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    const direction = STEPS.get(event.key as 'ArrowUp')
-    if (direction && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      event.preventDefault()
-      step(direction)
-    }
-  })
-
-  useEffect(() => {
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [])
-
-  return current?.index
+  return { selected, step }
 }

@@ -1,4 +1,4 @@
-import type { BinaryOperator, CalculatorAction, Digit } from '../types/calculator'
+import type { BinaryOperator, BrowseDirection, CalculatorAction, Digit } from '../types/calculator'
 
 type PressedKey = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey'>
 
@@ -21,8 +21,18 @@ const others = new Map<string, CalculatorAction>([
   ['Escape', { type: 'clear' }],
 ])
 
-export function actionForKey({ key, ctrlKey, metaKey, altKey }: PressedKey) {
-  if (ctrlKey || metaKey || altKey) {
+const directions = new Map<string, BrowseDirection>([
+  ['ArrowUp', 'older'],
+  ['ArrowDown', 'newer'],
+])
+
+export function directionForKey(pressed: PressedKey) {
+  return hasModifier(pressed) ? undefined : directions.get(pressed.key)
+}
+
+export function actionForKey(pressed: PressedKey) {
+  const { key } = pressed
+  if (hasModifier(pressed)) {
     return undefined
   }
   if (isDigit(key)) {
@@ -30,6 +40,10 @@ export function actionForKey({ key, ctrlKey, metaKey, altKey }: PressedKey) {
   }
   const operator = operators.get(key)
   return operator ? ({ type: 'operator', operator } satisfies CalculatorAction) : others.get(key)
+}
+
+function hasModifier({ ctrlKey, metaKey, altKey }: PressedKey) {
+  return ctrlKey || metaKey || altKey
 }
 
 function isDigit(key: string): key is Digit {

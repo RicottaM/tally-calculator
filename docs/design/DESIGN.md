@@ -131,6 +131,7 @@ A dark filled circle with a small calculator glyph (white outline, blue display 
 - Newest line at the bottom, nearest the slot. The tape grows upward.
 - Row, successful: line index (`#01`, zero-padded), expression (ellipsis if too long), result right-aligned in weight 600. Rows are separated by a 1 px dashed divider. Minimum row height 48 px desktop, 44 px mobile.
 - Row, failed: same index, expression struck through in `paper-muted`, error message in `error-on-paper`. Not clickable.
+- A result or a message too long to sit beside its expression moves to a second line of the same row, right-aligned. Nothing on the tape is cut off except a long expression, which ends in an ellipsis.
 - The active result is colored `paper-accent`. Active means the newest successful line, or the line currently selected with the arrow keys.
 - Every successful row is a button: activating it puts its result into the display. Accessible name "Reuse result 32.4975".
 - When the tape is taller than its area it scrolls inside the area, with a thin scrollbar. It scrolls to the newest line after every calculation, and scrolls the selected line into view while browsing with the arrow keys.

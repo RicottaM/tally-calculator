@@ -21,7 +21,8 @@ function assumeFinePointer() {
 }
 
 function Standalone() {
-  return <Calculator calculator={useCalculator({ onOutcome: () => undefined })} />
+  const ignore = () => undefined
+  return <Calculator calculator={useCalculator({ onOutcome: ignore })} onBrowse={ignore} />
 }
 
 export function openCalculator({ fakeTimers = false } = {}) {

@@ -23,7 +23,7 @@ export function useCalculator({ onOutcome }: CalculatorOptions) {
 
   function press(action: CalculatorAction) {
     if (isPending) {
-      return state
+      return
     }
     const next = calculatorReducer(state, action)
     setState(next)
@@ -43,7 +43,6 @@ export function useCalculator({ onOutcome }: CalculatorOptions) {
         },
       })
     }
-    return next
   }
 
   return { state, press, isPending }
