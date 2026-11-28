@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tally calculator, states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+button:focus-visible{outline:3px solid #2B3FE0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 520px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; background: #ECEEEA; color: #15181A; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font: 500 12px 'IBM Plex Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #5B625C">01 Empty tape</h2>
+<div style="height: 300px; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; justify-content: flex-end; border: 1px solid #CDD2CA; border-radius: 16px">
+<div style="padding: 0 10px; filter: drop-shadow(0 6px 14px rgba(21,24,26,0.10))">
+<div aria-hidden="true" style="height: 10px; background: linear-gradient(45deg, #FFFFFF 5px, transparent 0) 0 0 / 10px 10px repeat-x, linear-gradient(315deg, #FFFFFF 5px, transparent 0) 0 0 / 10px 10px repeat-x"></div>
+<div style="height: 72px; background: #FFFFFF"></div>
+</div>
+<div aria-hidden="true" style="height: 14px; border-radius: 7px; background: #15181A; margin-top: -4px; position: relative"></div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #15181A">A short stub of blank paper, no message. The first result prints onto it.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font: 500 12px 'IBM Plex Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #5B625C">02 Calculating</h2>
+<div style="height: 300px; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #CDD2CA; border-radius: 16px">
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-bottom: 14px; border-bottom: 1px solid #C4C9C1">
+<div style="font: 400 15px 'IBM Plex Mono', monospace; color: #5B625C">129.99 ÷ 4 =</div>
+<div style="font: 500 44px/1.15 'IBM Plex Mono', monospace; letter-spacing: -0.02em; color: #7B827C">4</div>
+</div>
+<button disabled aria-label="Calculating" style="height: 60px; display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 14px; border: 0; background: #2B3FE0; color: #FFFFFF; font: 500 16px 'IBM Plex Sans', sans-serif">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="7.5" stroke-opacity="0.35"></circle><path d="M10 2.5a7.5 7.5 0 0 1 7.5 7.5"></path></svg>
+<span>Calculating</span>
+</button>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #15181A">The spinner appears only after 150 ms, so fast answers never flicker. Keys are locked until the result lands.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font: 500 12px 'IBM Plex Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #5B625C">03 Invalid operation</h2>
+<div style="height: 300px; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #CDD2CA; border-radius: 16px">
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-bottom: 14px; border-bottom: 2px solid #B93A0B">
+<div role="alert" style="display: flex; align-items: center; gap: 8px; font: 500 15px 'IBM Plex Sans', sans-serif; color: #B93A0B">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6.5"></circle><path d="M8 4.5v4M8 11.2v.1"></path></svg>
+<span>Can’t divide by zero</span>
+</div>
+<div style="font: 500 44px/1.15 'IBM Plex Mono', monospace; letter-spacing: -0.02em; color: #15181A">8 ÷ 0</div>
+</div>
+<div style="background: #FFFFFF; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: baseline; row-gap: 2px; column-gap: 10px; padding: 12px 16px; font: 400 15px 'IBM Plex Mono', monospace">
+<span style="font-size: 12px; color: #666C66">#03</span>
+<span style="text-decoration: line-through; color: #666C66">8 ÷ 0</span>
+<span></span>
+<span style="font-size: 13px; font-weight: 500; color: #B93A0B">Can’t divide by zero</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #15181A">The input stays editable, the message is read out to screen readers, and the tape keeps a struck-through line.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font: 500 12px 'IBM Plex Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #5B625C">04 Service unreachable</h2>
+<div style="height: 300px; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #CDD2CA; border-radius: 16px">
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-bottom: 14px; border-bottom: 1px solid #C4C9C1">
+<div style="font: 400 15px 'IBM Plex Mono', monospace; color: #5B625C">129.99 ÷</div>
+<div style="font: 500 44px/1.15 'IBM Plex Mono', monospace; letter-spacing: -0.02em; color: #15181A">4</div>
+</div>
+<div role="status" style="display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 12px; background: #15181A; color: #FFFFFF">
+<span style="flex: 1; font-size: 14px; line-height: 1.4">Can’t reach the calculation service</span>
+<button style="height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #7B827C; background: transparent; color: #FFFFFF; font: 500 14px 'IBM Plex Sans', sans-serif; cursor: pointer">Retry</button>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #15181A">Unexpected failures (network, server) show a toast with Retry. The input and tape stay untouched.</p>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
