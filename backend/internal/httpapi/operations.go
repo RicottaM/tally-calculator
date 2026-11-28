@@ -6,59 +6,31 @@ type result struct {
 	Result string `json:"result"`
 }
 
-type twoNumbers struct {
-	A *string `json:"a"`
-	B *string `json:"b"`
+type operation func(operands []string) (string, error)
+
+func binary(calculate func(first, second string) (string, error)) operation {
+	return func(operands []string) (string, error) {
+		return calculate(operands[0], operands[1])
+	}
 }
 
-type powerOperands struct {
-	Base     *string `json:"base"`
-	Exponent *string `json:"exponent"`
+func unary(calculate func(value string) (string, error)) operation {
+	return func(operands []string) (string, error) {
+		return calculate(operands[0])
+	}
 }
 
-type oneNumber struct {
-	Value *string `json:"value"`
-}
-
-func (api *api) binary(operation func(a, b string) (string, error)) HandlerFunc {
+func (api *api) operation(calculate operation, fields ...string) HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) error {
-		var body twoNumbers
-		if err := decodeJSON(w, r, api.cfg.MaxBodyBytes, &body); err != nil {
+		operands, err := decodeFields(w, r, api.cfg.MaxBodyBytes, fields)
+		if err != nil {
 			return err
 		}
-		return respond(w, operation, body.A, body.B)
-	}
-}
-
-func (api *api) power(operation func(base, exponent string) (string, error)) HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) error {
-		var body powerOperands
-		if err := decodeJSON(w, r, api.cfg.MaxBodyBytes, &body); err != nil {
+		value, err := calculate(operands)
+		if err != nil {
 			return err
 		}
-		return respond(w, operation, body.Base, body.Exponent)
+		writeJSON(w, http.StatusOK, result{Result: value})
+		return nil
 	}
-}
-
-func (api *api) unary(operation func(value string) (string, error)) HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) error {
-		var body oneNumber
-		if err := decodeJSON(w, r, api.cfg.MaxBodyBytes, &body); err != nil {
-			return err
-		}
-		single := func(value, _ string) (string, error) { return operation(value) }
-		return respond(w, single, body.Value, body.Value)
-	}
-}
-
-func respond(w http.ResponseWriter, operation func(first, second string) (string, error), first, second *string) error {
-	if first == nil || second == nil {
-		return errMalformedRequest
-	}
-	value, err := operation(*first, *second)
-	if err != nil {
-		return err
-	}
-	writeJSON(w, http.StatusOK, result{Result: value})
-	return nil
 }

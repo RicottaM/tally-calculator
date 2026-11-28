@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"runtime/debug"
 	"time"
 )
 
@@ -14,7 +15,12 @@ const (
 	contentSecurityPolicy = "default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 
-type requestIDKey struct{}
+type requestStateKey struct{}
+
+type requestState struct {
+	id   string
+	code string
+}
 
 type statusRecorder struct {
 	http.ResponseWriter
@@ -30,7 +36,7 @@ func (recorder *statusRecorder) Unwrap() http.ResponseWriter {
 	return recorder.ResponseWriter
 }
 
-func Middleware(_ Config, logger *slog.Logger) func(http.Handler) http.Handler {
+func Middleware(logger *slog.Logger) func(http.Handler) http.Handler {
 	return chain(identify, secureHeaders, logRequests(logger), recoverPanics(logger))
 }
 
@@ -45,15 +51,17 @@ func chain(middlewares ...func(http.Handler) http.Handler) func(http.Handler) ht
 
 func identify(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		id := rand.Text()
-		w.Header().Set(requestIDHeader, id)
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), requestIDKey{}, id)))
+		state := &requestState{id: rand.Text()}
+		w.Header().Set(requestIDHeader, state.id)
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), requestStateKey{}, state)))
 	})
 }
 
-func requestID(ctx context.Context) string {
-	id, _ := ctx.Value(requestIDKey{}).(string)
-	return id
+func stateOf(ctx context.Context) *requestState {
+	if state, ok := ctx.Value(requestStateKey{}).(*requestState); ok {
+		return state
+	}
+	return &requestState{}
 }
 
 func secureHeaders(next http.Handler) http.Handler {
@@ -74,13 +82,17 @@ func logRequests(logger *slog.Logger) func(http.Handler) http.Handler {
 			started := time.Now()
 			recorder := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 			next.ServeHTTP(recorder, r)
-			logger.InfoContext(r.Context(), "request handled",
+			attributes := []any{
 				"method", r.Method,
 				"path", r.URL.Path,
 				"status", recorder.status,
 				"duration", time.Since(started).String(),
-				"request_id", requestID(r.Context()),
-			)
+				"request_id", stateOf(r.Context()).id,
+			}
+			if code := stateOf(r.Context()).code; code != "" {
+				attributes = append(attributes, "code", code)
+			}
+			logger.InfoContext(r.Context(), "request handled", attributes...)
 		})
 	}
 }
@@ -90,7 +102,7 @@ func recoverPanics(logger *slog.Logger) func(http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			defer func() {
 				if recovered := recover(); recovered != nil {
-					respondWithError(w, r, logger, fmt.Errorf("panic: %v", recovered))
+					respondWithError(w, r, logger, fmt.Errorf("panic: %v", recovered), "stack", string(debug.Stack()))
 				}
 			}()
 			next.ServeHTTP(w, r)

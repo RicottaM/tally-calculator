@@ -19,7 +19,7 @@ var errInternal = &os.PathError{Op: "open", Path: "/srv/tally/internal/secret.go
 
 func stack(t *testing.T, logger *slog.Logger, handler httpapi.HandlerFunc) http.Handler {
 	t.Helper()
-	return httpapi.Middleware(defaultConfig(t), logger)(httpapi.Adapt(logger, handler))
+	return httpapi.Middleware(logger)(httpapi.Adapt(logger, handler))
 }
 
 func failingWith(err error) httpapi.HandlerFunc {

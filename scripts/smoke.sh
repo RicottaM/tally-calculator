@@ -16,7 +16,8 @@ check() {
   expected_status="$2"
   expected_body="$3"
   shift 3
-  response="$(curl --silent --show-error --max-time 5 --write-out '\n%{http_code}' "$@")"
+  response="$(curl --silent --show-error --max-time 5 --write-out '\n%{http_code}' "$@")" ||
+    fail "$name" "a response" "no response from $BASE_URL"
   status="$(printf '%s' "$response" | tail -n 1)"
   body="$(printf '%s' "$response" | sed '$d')"
   [ "$status" = "$expected_status" ] || fail "$name" "status $expected_status" "status $status, body $body"

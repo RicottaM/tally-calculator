@@ -16,17 +16,17 @@ type api struct {
 func NewHandler(cfg Config, logger *slog.Logger) http.Handler {
 	api := &api{cfg: cfg, logger: logger, mux: http.NewServeMux()}
 
-	api.route(http.MethodPost, "/api/v1/add", api.binary(calculator.Add))
-	api.route(http.MethodPost, "/api/v1/subtract", api.binary(calculator.Subtract))
-	api.route(http.MethodPost, "/api/v1/multiply", api.binary(calculator.Multiply))
-	api.route(http.MethodPost, "/api/v1/divide", api.binary(calculator.Divide))
-	api.route(http.MethodPost, "/api/v1/power", api.power(calculator.Power))
-	api.route(http.MethodPost, "/api/v1/sqrt", api.unary(calculator.Sqrt))
-	api.route(http.MethodPost, "/api/v1/percent", api.unary(calculator.Percent))
+	api.route(http.MethodPost, "/api/v1/add", api.operation(binary(calculator.Add), "a", "b"))
+	api.route(http.MethodPost, "/api/v1/subtract", api.operation(binary(calculator.Subtract), "a", "b"))
+	api.route(http.MethodPost, "/api/v1/multiply", api.operation(binary(calculator.Multiply), "a", "b"))
+	api.route(http.MethodPost, "/api/v1/divide", api.operation(binary(calculator.Divide), "a", "b"))
+	api.route(http.MethodPost, "/api/v1/power", api.operation(binary(calculator.Power), "base", "exponent"))
+	api.route(http.MethodPost, "/api/v1/sqrt", api.operation(unary(calculator.Sqrt), "value"))
+	api.route(http.MethodPost, "/api/v1/percent", api.operation(unary(calculator.Percent), "value"))
 	api.route(http.MethodGet, "/api/v1/health", health)
 	api.mux.Handle("/", Adapt(logger, notFound))
 
-	return Middleware(cfg, logger)(api.mux)
+	return Middleware(logger)(api.mux)
 }
 
 func (api *api) route(method, path string, handler HandlerFunc) {

@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/RicottaM/tally-calculator/backend/internal/calculator"
@@ -13,9 +14,16 @@ var (
 	errNotFound             = errors.New("not found")
 	errMethodNotAllowed     = errors.New("method not allowed")
 	errUnsupportedMediaType = errors.New("unsupported media type")
-	errPayloadTooLarge      = errors.New("payload too large")
 	errMalformedRequest     = errors.New("malformed request")
 )
+
+type payloadTooLargeError struct {
+	limit int64
+}
+
+func (payloadTooLargeError) Error() string {
+	return "payload too large"
+}
 
 type problem struct {
 	Type   string `json:"type"`
@@ -34,7 +42,6 @@ var problems = []struct {
 	{errNotFound, newProblem(http.StatusNotFound, "Not Found", "not_found", "The requested path does not exist.")},
 	{errMethodNotAllowed, newProblem(http.StatusMethodNotAllowed, "Method Not Allowed", "method_not_allowed", "This path does not support the request method.")},
 	{errUnsupportedMediaType, newProblem(http.StatusUnsupportedMediaType, "Unsupported Media Type", "unsupported_media_type", "The request body must be application/json.")},
-	{errPayloadTooLarge, newProblem(http.StatusRequestEntityTooLarge, "Content Too Large", "payload_too_large", "The request body must not exceed 1024 bytes.")},
 	{errMalformedRequest, newProblem(http.StatusBadRequest, "Bad Request", "malformed_request", "The request body must be a JSON object with exactly the fields of this endpoint.")},
 	{calculator.ErrInvalidOperand, newProblem(http.StatusBadRequest, "Bad Request", "invalid_operand", "Numbers must be strings with at most 20 integer and 20 decimal digits.")},
 	{calculator.ErrInvalidExponent, unprocessable("invalid_exponent", "The exponent must be a whole number from -1000 to 1000.")},
@@ -52,6 +59,11 @@ func unprocessable(code, detail string) problem {
 }
 
 func problemFor(err error) problem {
+	var tooLarge payloadTooLargeError
+	if errors.As(err, &tooLarge) {
+		detail := fmt.Sprintf("The request body must not exceed %d bytes.", tooLarge.limit)
+		return newProblem(http.StatusRequestEntityTooLarge, "Content Too Large", "payload_too_large", detail)
+	}
 	for _, known := range problems {
 		if errors.Is(err, known.err) {
 			return known.problem

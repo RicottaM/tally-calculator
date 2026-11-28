@@ -6,35 +6,84 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"slices"
 )
 
 const jsonMediaType = "application/json"
 
-func decodeJSON(w http.ResponseWriter, r *http.Request, maxBytes int64, target any) error {
+func decodeFields(w http.ResponseWriter, r *http.Request, maxBytes int64, names []string) ([]string, error) {
 	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil || mediaType != jsonMediaType {
-		return errUnsupportedMediaType
+		return nil, errUnsupportedMediaType
 	}
 	if r.ContentLength > maxBytes {
-		return errPayloadTooLarge
+		return nil, payloadTooLargeError{limit: maxBytes}
 	}
-	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBytes))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(target); err != nil {
-		return decodingError(err)
+	fields, err := readObject(json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBytes)), names)
+	if err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			return nil, payloadTooLargeError{limit: maxBytes}
+		}
+		return nil, errMalformedRequest
 	}
-	if err := decoder.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-		return decodingError(err)
+	values := make([]string, len(names))
+	for i, name := range names {
+		values[i] = fields[name]
 	}
-	return nil
+	return values, nil
 }
 
-func decodingError(err error) error {
-	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
-		return errPayloadTooLarge
+func readObject(decoder *json.Decoder, names []string) (map[string]string, error) {
+	if err := expect(decoder, json.Delim('{')); err != nil {
+		return nil, err
 	}
-	return errMalformedRequest
+	fields := map[string]string{}
+	for decoder.More() {
+		name, err := readString(decoder)
+		if err != nil {
+			return nil, err
+		}
+		if _, repeated := fields[name]; repeated || !slices.Contains(names, name) {
+			return nil, errMalformedRequest
+		}
+		if fields[name], err = readString(decoder); err != nil {
+			return nil, err
+		}
+	}
+	if err := expect(decoder, json.Delim('}')); err != nil {
+		return nil, err
+	}
+	if _, err := decoder.Token(); !errors.Is(err, io.EOF) {
+		return nil, errors.Join(errMalformedRequest, err)
+	}
+	if len(fields) != len(names) {
+		return nil, errMalformedRequest
+	}
+	return fields, nil
+}
+
+func readString(decoder *json.Decoder) (string, error) {
+	token, err := decoder.Token()
+	if err != nil {
+		return "", err
+	}
+	text, isString := token.(string)
+	if !isString {
+		return "", errMalformedRequest
+	}
+	return text, nil
+}
+
+func expect(decoder *json.Decoder, want json.Delim) error {
+	token, err := decoder.Token()
+	if err != nil {
+		return err
+	}
+	if token != want {
+		return errMalformedRequest
+	}
+	return nil
 }
 
 func writeJSON(w http.ResponseWriter, status int, body any) {

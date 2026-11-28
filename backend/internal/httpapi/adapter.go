@@ -15,13 +15,13 @@ func Adapt(logger *slog.Logger, handler HandlerFunc) http.Handler {
 	})
 }
 
-func respondWithError(w http.ResponseWriter, r *http.Request, logger *slog.Logger, err error) {
+func respondWithError(w http.ResponseWriter, r *http.Request, logger *slog.Logger, err error, details ...any) {
 	failure := problemFor(err)
-	attributes := []any{"code", failure.Code, "request_id", requestID(r.Context())}
+	state := stateOf(r.Context())
+	state.code = failure.Code
 	if failure.Status >= http.StatusInternalServerError {
-		logger.ErrorContext(r.Context(), "request failed", append(attributes, "error", err.Error())...)
-	} else {
-		logger.InfoContext(r.Context(), "request rejected", attributes...)
+		attributes := append([]any{"code", failure.Code, "request_id", state.id, "error", err.Error()}, details...)
+		logger.ErrorContext(r.Context(), "request failed", attributes...)
 	}
 	w.Header().Set("Content-Type", problemMediaType)
 	writeJSON(w, failure.Status, failure)

@@ -17,7 +17,7 @@ type Config struct {
 }
 
 func LoadConfig(getenv func(string) string) (Config, error) {
-	port, err := intFromEnv(getenv, "PORT", defaultPort, 0, maxPort)
+	port, err := intFromEnv(getenv, "PORT", defaultPort, 1, maxPort)
 	if err != nil {
 		return Config{}, err
 	}
