@@ -31,6 +31,10 @@ const rejected: [string, string][] = [
   ['an outdated version', JSON.stringify({ version: 0, lines: [sum] })],
   ['the lines without a version', JSON.stringify([sum])],
   ['a result that is not a string', JSON.stringify({ version: 1, lines: [{ ...sum, result: 5 }] })],
+  [
+    'a result that is not a canonical decimal',
+    JSON.stringify({ version: 1, lines: [{ ...sum, result: '05' }] }),
+  ],
   ['an unknown error code', JSON.stringify({ version: 1, lines: [{ ...failure, error: 'nope' }] })],
   ['a line with no outcome', JSON.stringify({ version: 1, lines: [sum, { expression: '1 + 1' }] })],
 ]

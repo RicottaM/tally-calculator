@@ -2,7 +2,7 @@ import { waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { answer, calculator, press, shownValue } from '@/test/calculatorPage'
-import { result } from '@/test/server'
+import { result, type OperationResponse } from '@/test/server'
 import { activeLines, openApp, reuseButton, storeTape } from '@/test/tapePage'
 
 const rootOfTwo = '1.4142135623730950488'
@@ -57,6 +57,33 @@ describe('browsing with the arrow keys', () => {
       await user.keyboard(key)
       expect([key, shownValue(), activeLines()]).toEqual([key, value, [active]])
     }
+  })
+
+  it('restores the typed number so that it can still be edited', async () => {
+    storeTape()
+    const { user } = openApp()
+    await press(user, '4', '2')
+
+    await user.keyboard('{ArrowUp}{ArrowDown}')
+    await press(user, '7')
+
+    expect(shownValue()).toBe('427')
+  })
+
+  it('ignores the arrows while a calculation is running', async () => {
+    storeTape()
+    let respond: (response: OperationResponse) => void = () => undefined
+    answer('/api/v1/add', () => new Promise<OperationResponse>((resolve) => (respond = resolve)))
+    const { user } = openApp()
+    await press(user, '2', 'Add', '3', 'Equals')
+
+    await user.keyboard('{ArrowUp}{ArrowUp}')
+    expect(activeLines()).toEqual(['#03'])
+
+    respond(result('5'))
+    await waitFor(() => {
+      expect(shownValue()).toBe('5')
+    })
   })
 
   it('scrolls the selected line into view', async () => {

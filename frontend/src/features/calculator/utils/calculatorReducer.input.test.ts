@@ -87,6 +87,27 @@ describe('calculator reducer: entering a number', () => {
     expect(calculatorReducer(typing, action)).toEqual({ ...typing, value: expected })
   })
 
+  it('keeps what was being typed while results are browsed, and puts it back', () => {
+    const browsed = calculatorReducer(states.secondOperand, { type: 'browse', value: '930' })
+    const further = calculatorReducer(browsed, { type: 'browse', value: '0.3' })
+
+    expect(browsed).toEqual({
+      ...states.secondOperand,
+      value: '930',
+      entering: false,
+      draft: states.secondOperand,
+    })
+    expect(further.draft).toEqual(states.secondOperand)
+    expect(calculatorReducer(further, { type: 'restore' })).toEqual(states.secondOperand)
+  })
+
+  it('ends browsing on any other key, and has nothing to restore without it', () => {
+    const browsed = calculatorReducer(states.typing, { type: 'browse', value: '930' })
+
+    expect(calculatorReducer(browsed, seven).draft).toBeNull()
+    expect(calculatorReducer(states.typing, { type: 'restore' })).toEqual(states.typing)
+  })
+
   it('types a number digit by digit', () => {
     const keys: CalculatorAction[] = [
       { type: 'digit', digit: '0' },

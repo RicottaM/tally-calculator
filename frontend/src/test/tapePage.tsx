@@ -38,7 +38,7 @@ export function labelsInOrder(container: HTMLElement) {
 }
 
 export function lineLabels(container: HTMLElement = tape()) {
-  return [...new Set(labelsInOrder(container))].sort()
+  return labelsInOrder(container)
 }
 
 export function tapeLine(label: string, container: HTMLElement = tape()) {
@@ -51,7 +51,7 @@ export function tapeLine(label: string, container: HTMLElement = tape()) {
 
 export function activeLines(container: HTMLElement = tape()) {
   return lineLabels(container).filter(
-    (label) => tapeLine(label, container).querySelector('.text-paper-accent') !== null,
+    (label) => tapeLine(label, container).getAttribute('aria-current') === 'true',
   )
 }
 

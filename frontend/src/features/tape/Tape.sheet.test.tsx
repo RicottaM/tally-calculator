@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { labelsInOrder, openApp, reuseButton, storeTape, storedTape } from '@/test/tapePage'
+import { labelsInOrder, openApp, reuseButton, storeTape, storedTape, tape } from '@/test/tapePage'
 
 const closers: [string, (user: UserEvent) => Promise<void>][] = [
   ['Escape', (user) => user.keyboard('{Escape}')],
@@ -72,5 +72,25 @@ describe('the tape sheet on phones', () => {
       expect(screen.queryAllByText(/^#\d+$/)).toHaveLength(0)
     })
     expect(storedTape()).toEqual({ version: 1, lines: [] })
+  })
+
+  it('closes after "Clear tape" and leaves focus on the tape', async () => {
+    const { user, sheet: opened } = await openSheet()
+
+    await user.click(within(opened).getByRole('button', { name: 'Clear tape' }))
+
+    await waitFor(() => {
+      expect(sheet()).not.toBeInTheDocument()
+    })
+    await waitFor(() => {
+      expect(tape()).toHaveFocus()
+    })
+  })
+
+  it('counts a single line in the singular', () => {
+    storeTape([{ expression: '2 + 3', result: '5' }])
+    openApp()
+
+    expect(screen.getByRole('button', { name: '1 line' })).toBeVisible()
   })
 })
