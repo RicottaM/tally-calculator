@@ -30,7 +30,7 @@ Built as a take-home assignment: a React frontend that talks to a Go REST API.
 
 ## Development
 
-You need Go 1.27, Node 24 and `make`. Exact versions are pinned in `backend/go.mod`, `.nvmrc` and `frontend/package.json`.
+You need Go, Node 24 (24.15 or newer) and `make`. Exact versions are pinned in `backend/go.mod`, `.nvmrc` and `frontend/package.json`; `make` fetches the pinned Go toolchain by itself, and `npm` refuses an unsupported Node.
 
 ```sh
 make install   # dependencies for both layers

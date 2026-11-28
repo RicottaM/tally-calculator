@@ -13,6 +13,6 @@ it('renders the placeholder page without errors', () => {
 
   render(<App />)
 
-  expect(screen.getByRole('heading', { level: 1, name: /tally/i })).toBeDefined()
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Tally')
   expect(consoleError).not.toHaveBeenCalled()
 })

@@ -1,5 +1,8 @@
 # Single entry point for both layers. Run `make help` for the list.
 
+# Use exactly the Go version in go.mod, downloading it if the local one differs.
+export GOTOOLCHAIN := go$(shell awk '/^go /{print $$2}' backend/go.mod)
+
 # Pinned here and nowhere else; `go run` fetches and caches this exact version.
 GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 

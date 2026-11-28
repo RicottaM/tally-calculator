@@ -43,15 +43,24 @@ func run(logger *slog.Logger) error {
 		IdleTimeout:       60 * time.Second,
 	}
 
+	// Binding first means "listening" is only logged once the port is ours.
+	var listenConfig net.ListenConfig
+	listener, err := listenConfig.Listen(ctx, "tcp", server.Addr)
+	if err != nil {
+		return err
+	}
+	logger.Info("server listening", "addr", listener.Addr().String())
+
 	serveErr := make(chan error, 1)
-	go func() { serveErr <- server.ListenAndServe() }()
-	logger.Info("server listening", "addr", server.Addr)
+	go func() { serveErr <- server.Serve(listener) }()
 
 	select {
 	case err := <-serveErr:
 		return err
 	case <-ctx.Done():
 	}
+	// Stop intercepting signals, so a second Ctrl+C ends the process at once.
+	stop()
 
 	logger.Info("server shutting down")
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), gracePeriod)
@@ -59,7 +68,7 @@ func run(logger *slog.Logger) error {
 	if err := server.Shutdown(shutdownCtx); err != nil {
 		return err
 	}
-	// ListenAndServe always returns ErrServerClosed after a clean shutdown.
+	// Serve always returns ErrServerClosed after a clean shutdown.
 	if err := <-serveErr; !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}

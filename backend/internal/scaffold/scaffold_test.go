@@ -99,35 +99,55 @@ func TestMakefileHasTheDocumentedTargets(t *testing.T) {
 		if !regexp.MustCompile(`(?m)^` + target + `:`).MatchString(makefile) {
 			t.Errorf("Makefile has no %q target", target)
 		}
-		if !regexp.MustCompile(`\b` + target + `\b`).Match(help) {
+		if !regexp.MustCompile(`(?m)^\s*` + target + `\s`).Match(help) {
 			t.Errorf("make help does not list %q:\n%s", target, help)
 		}
 	}
 }
 
-func TestMakefileRunsTheRequiredChecks(t *testing.T) {
-	makefile := readFile(t, "Makefile")
-	// Frontend checks may be delegated to npm scripts.
-	makefileAndScripts := makefile + readFile(t, "frontend/package.json")
+// Each check must be part of the target that promises it, so the test reads
+// the commands make would run (a dry run) and the npm scripts they call.
+func TestMakeTargetsRunTheRequiredChecks(t *testing.T) {
+	scripts := npmScripts(t)
 
 	tests := []struct {
 		criterion string
-		source    string
+		commands  string
 		want      string
 	}{
-		{"make test uses the race detector", makefile, "-race"},
-		{"make lint runs go vet", makefile, "go vet"},
-		{"make lint runs golangci-lint", makefile, "golangci-lint"},
-		{"make lint runs ESLint", makefileAndScripts, "eslint"},
-		{"make lint runs the TypeScript type check", makefileAndScripts, "tsc"},
-		{"make test runs the frontend tests", makefileAndScripts, "vitest"},
+		{"make test uses the race detector", dryRun(t, "test"), "go test -race"},
+		{"make test runs the frontend tests", dryRun(t, "test"), "npm test"},
+		{"npm test runs Vitest", scripts["test"], "vitest run"},
+		{"make lint runs go vet", dryRun(t, "lint"), "go vet ./..."},
+		{"make lint checks Go formatting", dryRun(t, "lint"), "gofmt -l"},
+		{"make lint runs golangci-lint", dryRun(t, "lint"), "golangci-lint@v"},
+		{"make lint runs ESLint", dryRun(t, "lint"), "npm run lint"},
+		{"npm run lint runs ESLint", scripts["lint"], "eslint"},
+		{"make lint checks frontend formatting", dryRun(t, "lint"), "npm run format:check"},
+		{"npm run format:check runs Prettier", scripts["format:check"], "prettier --check"},
+		{"make lint runs the TypeScript type check", dryRun(t, "lint"), "npm run typecheck"},
+		{"npm run typecheck runs tsc", scripts["typecheck"], "tsc"},
+		{"make coverage writes the Go report", dryRun(t, "coverage"), "-coverprofile=coverage/coverage.out"},
+		{"make coverage runs the frontend coverage", dryRun(t, "coverage"), "npm run coverage"},
+		{"npm run coverage runs Vitest with coverage", scripts["coverage"], "vitest run --coverage"},
+		{"make dev starts the Go server", dryRun(t, "dev-backend"), "go run ./cmd/server"},
+		{"make dev starts the Vite dev server", dryRun(t, "dev-frontend"), "npm run dev"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.criterion, func(t *testing.T) {
-			if !strings.Contains(tt.source, tt.want) {
-				t.Errorf("%q not found", tt.want)
+			if !strings.Contains(tt.commands, tt.want) {
+				t.Errorf("%q not found in:\n%s", tt.want, tt.commands)
 			}
 		})
+	}
+}
+
+func TestCoverageLocationsAreDocumented(t *testing.T) {
+	readme := readFile(t, "README.md")
+	for _, location := range []string{"backend/coverage", "frontend/coverage"} {
+		if !strings.Contains(readme, location) {
+			t.Errorf("README.md does not mention %s", location)
+		}
 	}
 }
 
@@ -138,6 +158,10 @@ func TestViteDevServerProxiesAPIToGoServer(t *testing.T) {
 	}
 	if !regexp.MustCompile(`['"]/api['"]`).MatchString(config) {
 		t.Error("frontend/vite.config.ts does not proxy /api")
+	}
+	// 8080 is the Go server's default port (cmd/server).
+	if !strings.Contains(config, "http://localhost:8080") {
+		t.Error("frontend/vite.config.ts does not proxy to the Go server on localhost:8080")
 	}
 }
 
@@ -219,6 +243,27 @@ func readWorkflows(t *testing.T) string {
 	return all.String()
 }
 
+// dryRun returns the commands `make <target>` would run, without running them.
+func dryRun(t *testing.T, target string) string {
+	t.Helper()
+	out, err := exec.Command("make", "--no-print-directory", "-C", repoRoot, "-n", target).CombinedOutput()
+	if err != nil {
+		t.Fatalf("make -n %s: %v\n%s", target, err, out)
+	}
+	return string(out)
+}
+
+func npmScripts(t *testing.T) map[string]string {
+	t.Helper()
+	var manifest struct {
+		Scripts map[string]string `json:"scripts"`
+	}
+	if err := json.Unmarshal([]byte(readFile(t, "frontend/package.json")), &manifest); err != nil {
+		t.Fatalf("parsing frontend/package.json: %v", err)
+	}
+	return manifest.Scripts
+}
+
 // pinnedGoVersion returns the toolchain version from go.mod: the toolchain
 // directive when present, otherwise the go directive. Both must be full
 // major.minor.patch versions to count as pinned.
@@ -277,6 +322,7 @@ func gitIgnores(t *testing.T, path string) bool {
 	if errors.As(err, &exit) && exit.ExitCode() == 1 {
 		return false
 	}
-	t.Fatalf("git check-ignore %s: %v", path, err)
+	// Exit status 128: not a git work tree (a tarball or a build context).
+	t.Skipf("git check-ignore %s: %v", path, err)
 	return false
 }

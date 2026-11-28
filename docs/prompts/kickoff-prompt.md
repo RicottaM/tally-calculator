@@ -13,7 +13,7 @@ Required:
 - Backend (Go preferred): REST endpoints for the operations, input validation, edge cases (division by zero, invalid data), JSON responses.
 - Clean, idiomatic code in both layers. Unit tests for key functionality in both layers, with a coverage report.
 - README with setup instructions, how to run frontend and backend, API call examples, design decisions and assumptions.
-- A Dockerfile that runs frontend and backend together (optional in the assignment; we are doing it).
+- A Dockerfile that runs frontend and backend together.
 - The prompts used during the work must be shared with the evaluators.
 
 ## 2. Repository and what is already in it
