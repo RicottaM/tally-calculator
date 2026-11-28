@@ -196,6 +196,22 @@ describe('useCalculate inside the app providers', () => {
     expect(toasts()).toHaveLength(1)
   })
 
+  it('keeps keyboard focus on Retry when the message changes', async () => {
+    let reachable = false
+    const unreachable = () => HttpResponse.error() as OperationResponse
+    answer(() => (reachable ? problem('internal_error') : unreachable()))
+    const { user, calculate } = setup()
+
+    await calculate()
+    reachable = true
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    retry.focus()
+    await user.keyboard('{Enter}')
+
+    expect(await screen.findByText('The calculation service ran into a problem')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Retry' })).toHaveFocus()
+  })
+
   it('repeats the same request on Retry and removes the toast once it succeeds', async () => {
     let healthy = false
     answer(() => (healthy ? result('32.4975') : problem('internal_error')))
