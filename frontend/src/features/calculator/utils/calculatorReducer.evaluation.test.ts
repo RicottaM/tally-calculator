@@ -8,9 +8,10 @@ import {
   states,
   subtraction,
   type Transition,
-} from '@/test/calculatorStates'
+} from './reducerStates'
 
-import { calculatorReducer, type CalculatorAction, type CalculatorState } from './calculatorReducer'
+import type { CalculatorAction, CalculatorState } from '../types/calculator'
+import { calculatorReducer } from './calculatorReducer'
 
 type Operator = NonNullable<CalculatorState['pending']>['operator']
 

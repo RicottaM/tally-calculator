@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { KeySurface } from '../consts/keys'
+export type KeySurface = 'digit' | 'function' | 'operator' | 'equals'
 
 interface KeyProps {
   name?: string

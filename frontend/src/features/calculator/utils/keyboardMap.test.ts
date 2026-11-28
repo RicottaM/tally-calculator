@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CalculatorAction } from './calculatorReducer'
+import type { CalculatorAction } from '../types/calculator'
 import { actionForKey } from './keyboardMap'
 
 const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const

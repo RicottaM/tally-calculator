@@ -1,15 +1,21 @@
-const MAX_WHOLE_DIGITS = 12
-const UP_TO_TWELVE_DIGITS = /^-?(?:\d\.?){1,12}/
+const MAX_DIGITS = 12
+const UP_TO_MAX_DIGITS = /^-?(?:\d\.?){1,12}/
+const SIGNIFICANT_DIGIT = /[1-9]/
+const MORE = '…'
 
 export function formatDisplay(value: string) {
   return shorten(value).replace('-', '−')
 }
 
 function shorten(value: string) {
-  const [whole = ''] = value.split('.')
-  if (whole.replace('-', '').length > MAX_WHOLE_DIGITS) {
-    return whole
+  const [whole = '', decimals] = value.split('.')
+  if (whole.replace('-', '').length > MAX_DIGITS) {
+    return decimals ? `${whole}${MORE}` : whole
   }
-  const [fitting = value] = UP_TO_TWELVE_DIGITS.exec(value) ?? []
-  return fitting.length < value.length && fitting.endsWith('.') ? fitting.slice(0, -1) : fitting
+  const [fitting = value] = UP_TO_MAX_DIGITS.exec(value) ?? []
+  if (fitting.length === value.length) {
+    return value
+  }
+  const cut = fitting.endsWith('.') ? fitting.slice(0, -1) : fitting
+  return SIGNIFICANT_DIGIT.test(cut) || !SIGNIFICANT_DIGIT.test(value) ? cut : `${cut}${MORE}`
 }

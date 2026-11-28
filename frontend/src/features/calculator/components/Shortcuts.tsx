@@ -1,11 +1,11 @@
 import { Popover } from 'radix-ui'
 import { useRef } from 'react'
 
+import { TextButton } from '@/components/ui/TextButton'
 import { useTranslation } from '@/i18n/i18n'
 import { KeyboardIcon } from '@/icons'
 
 import { SHORTCUTS } from '../consts/shortcuts'
-import { FooterButton } from './FooterButton'
 
 export function Shortcuts() {
   const { t } = useTranslation()
@@ -15,10 +15,10 @@ export function Shortcuts() {
     <Popover.Root>
       <Popover.Anchor className="hidden fine-pointer:flex">
         <Popover.Trigger asChild>
-          <FooterButton ref={trigger}>
+          <TextButton ref={trigger}>
             <KeyboardIcon />
             {t('shortcuts.title')}
-          </FooterButton>
+          </TextButton>
         </Popover.Trigger>
       </Popover.Anchor>
       <Popover.Portal>
@@ -31,17 +31,17 @@ export function Shortcuts() {
             event.preventDefault()
             trigger.current?.focus()
           }}
-          className="z-5 w-(--radix-popper-anchor-width) rounded-[14px] border border-border bg-key-digit-bg p-[18px] font-sans text-[13px] text-text-muted outline-none shadow-[0_12px_32px_rgba(21,24,26,0.18)] motion-safe:animate-[popover-in_150ms_ease-out]"
+          className="z-5 w-(--radix-popper-anchor-width) rounded-[14px] border border-border bg-key-digit-bg p-[18px] font-sans text-[13px] text-text-muted outline-none shadow-popover motion-safe:animate-[popover-in_150ms_ease-out]"
         >
           <ul className="grid grid-cols-2 gap-x-4 gap-y-3">
-            {SHORTCUTS.map(({ keys, labelKey }) => (
+            {SHORTCUTS.map(({ capKeys, labelKey }) => (
               <li key={labelKey} className="flex items-center gap-1.5">
-                {keys.map((key) => (
+                {capKeys.map((capKey) => (
                   <kbd
-                    key={key}
+                    key={capKey}
                     className="rounded-[5px] border border-rule px-1.5 py-0.5 font-mono text-xs font-medium text-text"
                   >
-                    {key}
+                    {t(capKey)}
                   </kbd>
                 ))}
                 {t(labelKey)}

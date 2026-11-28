@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { expectTransition, state, states, type Transition } from '@/test/calculatorStates'
+import { expectTransition, state, states, type Transition } from './reducerStates'
 
-import { calculatorReducer, type CalculatorAction } from './calculatorReducer'
+import type { CalculatorAction } from '../types/calculator'
+import { calculatorReducer } from './calculatorReducer'
 
 const seven: CalculatorAction = { type: 'digit', digit: '7' }
 const point: CalculatorAction = { type: 'decimalPoint' }

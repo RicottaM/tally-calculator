@@ -4,8 +4,6 @@ import type { BinaryOperator, CalculatorAction, CalculatorState } from '../types
 import { appendDigit, appendPoint, removeLast, toggleSign, withoutTrailingPoint } from './editing'
 import { binaryRequest, isUnary, unaryRequest } from './requests'
 
-export type { CalculatorAction, CalculatorState }
-
 type InputAction = Exclude<CalculatorAction, { type: 'resolved' | 'rejected' }>
 
 export const initialState: CalculatorState = {

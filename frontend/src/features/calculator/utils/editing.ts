@@ -22,7 +22,7 @@ export function toggleSign(value: string) {
 
 export function removeLast(value: string) {
   const shorter = value.slice(0, -1)
-  return shorter === '' || shorter === '-' ? '0' : shorter
+  return /[1-9.]/.test(shorter) ? shorter : '0'
 }
 
 export function withoutTrailingPoint(value: string) {

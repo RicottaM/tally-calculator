@@ -1,9 +1,9 @@
+import type { KeySurface } from '@/components/ui/Key'
 import type { TranslationKey } from '@/i18n/i18n'
 
 import type { CalculatorAction, Digit } from '../types/calculator'
 import { EQUALS_SYMBOL, OPERATOR_SYMBOLS, PERCENT_SYMBOL } from './symbols'
 
-export type KeySurface = 'digit' | 'function' | 'operator' | 'equals'
 export type KeyFace = 'backspace' | 'power'
 
 export interface KeyDefinition {
@@ -11,6 +11,7 @@ export interface KeyDefinition {
   surface: KeySurface
   size: string
   label?: string
+  labelKey?: TranslationKey
   face?: KeyFace
   nameKey?: TranslationKey
 }
@@ -40,7 +41,7 @@ function operator(
 const fn = { surface: 'function', size: 'text-[17px]' } as const
 
 export const KEYS: KeyDefinition[] = [
-  { ...fn, action: { type: 'clear' }, label: 'AC', nameKey: 'keys.clear' },
+  { ...fn, action: { type: 'clear' }, labelKey: 'keys.clearLabel', nameKey: 'keys.clear' },
   { ...fn, action: { type: 'backspace' }, face: 'backspace', nameKey: 'keys.backspace' },
   { ...fn, action: { type: 'unary', operation: 'sqrt' }, label: '√x', nameKey: 'keys.squareRoot' },
   { ...fn, action: { type: 'operator', operator: 'power' }, face: 'power', nameKey: 'keys.power' },

@@ -89,7 +89,7 @@ Two families, self-hosted (no requests to a font CDN):
 - Every interactive target is at least 44 × 44 px.
 - Focus ring: 3 px solid `accent`, 2 px offset, on `:focus-visible` only. On the toast the ring is `toast-text`, because `accent` does not reach 3:1 against `toast-bg`.
 - Tape shadow: `drop-shadow(0 6px 14px rgba(21,24,26,0.10))` applied to the paper including its torn edge.
-- Popover shadow: `0 12px 32px rgba(21,24,26,0.18)`.
+- Popover shadow: `0 12px 32px rgba(21,24,26,0.18)`, as the token `shadow-popover`.
 
 ## Layout
 
@@ -139,9 +139,10 @@ A dark filled circle with a small calculator glyph (white outline, blue display 
 ### Display
 
 - Right-aligned. Top line: the pending expression (`20 −`, or `129.99 ÷ 4 =` after a result) in `text-muted`. Below: the current value.
-- Fixed height and a single font size. The value never causes layout shift. The input is capped at 12 digits so it always fits; a longer result is cut to 12 digits on screen, by dropping decimal places, while the full value is kept for the tape and for reuse. A result with more than 12 whole digits is shown without its decimals and ends in an ellipsis.
+- Fixed height and a single font size. The value never causes layout shift. The input is capped at 12 digits so it always fits; a longer result is cut to 12 digits on screen, by dropping decimal places, while the full value is kept for the tape and for reuse. An ellipsis is added only where the cut would mislead: when every digit left is a zero (`0.00000000000…`), and when a result with more than 12 whole digits loses its decimals.
 - Below about 380 px wide the value scales with the viewport (down to 32 px) so twelve digits with a sign and a point still fit. It depends on the width only, never on the content.
 - The value is an `aria-live="polite"` region.
+- The expression line has a fixed height and is cut with an ellipsis if it is too long. An error message too long for one line grows upward, so the keypad never moves.
 - A 1 px rule closes the display at the bottom.
 - The minus sign is the typographic `−`, never a hyphen.
 

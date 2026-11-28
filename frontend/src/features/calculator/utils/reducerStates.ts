@@ -1,12 +1,8 @@
 import { expect } from 'vitest'
 
 import type { CalculationRequest } from '@/api/client'
-import {
-  calculatorReducer,
-  initialState,
-  type CalculatorAction,
-  type CalculatorState,
-} from '@/features/calculator/utils/calculatorReducer'
+import type { CalculatorAction, CalculatorState } from '../types/calculator'
+import { calculatorReducer, initialState } from './calculatorReducer'
 
 export const division: CalculationRequest = {
   operation: 'divide',

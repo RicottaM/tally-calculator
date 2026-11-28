@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
+import key from '@/components/ui/Key.tsx?raw'
+import shortcuts from '@/features/calculator/components/Shortcuts.tsx?raw'
+import globalCss from '@/styles/globals.css?raw'
+
 const sources = import.meta.glob<string>(
   ['../features/calculator/**/*.{ts,tsx}', '!**/*.test.{ts,tsx}'],
   { query: '?raw', import: 'default', eager: true },
 )
-const css = Object.values(
-  import.meta.glob<string>('../**/*.css', { query: '?raw', import: 'default', eager: true }),
-)
-const styling = [...css, ...Object.values(sources)].join('\n')
-
 const arithmetic: [string, RegExp][] = [
   ['Number', /\bNumber\b/],
   ['parseFloat or parseInt', /\bparse(?:Float|Int)\b/],
@@ -20,13 +19,11 @@ const arithmetic: [string, RegExp][] = [
   ['a unary plus', /[=(,:?]\s*\+\s*[\w(]/],
 ]
 
-const designRules: [string, RegExp][] = [
-  [
-    'shows the shortcuts button only with hover and a fine pointer',
-    /\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)/,
-  ],
-  ['scales a pressed key to 0.97', /scale-97\b|scale-\[0?\.97\]|scale(?:\(|:\s*)0?\.97/],
-  ['times the key press at 80 ms', /duration-80\b|\b80ms\b/],
+const keyClasses = [
+  'active:scale-[0.97]',
+  'duration-80',
+  'motion-reduce:transition-none',
+  'motion-reduce:active:scale-100',
 ]
 
 function withoutStrings(source: string) {
@@ -48,7 +45,14 @@ describe('the calculator feature performs no arithmetic', () => {
 })
 
 describe('calculator rules jsdom cannot see', () => {
-  it.each(designRules)('%s', (_, pattern) => {
-    expect(styling).toMatch(pattern)
+  it('shows the shortcuts button only with hover and a fine pointer', () => {
+    expect(globalCss).toMatch(
+      /@custom-variant fine-pointer \(@media \(hover: hover\) and \(pointer: fine\)\)/,
+    )
+    expect(shortcuts).toMatch(/className="hidden fine-pointer:flex"/)
+  })
+
+  it.each(keyClasses)('a key carries %s', (className) => {
+    expect(key.split(/[\s"`]/)).toContain(className)
   })
 })

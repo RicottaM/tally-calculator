@@ -14,7 +14,7 @@ paths:
 - Motion for the tape animations in `DESIGN.md`. A plain fade or slide (toast, popover) is a CSS keyframe. All of it is disabled under `prefers-reduced-motion`.
 - Fonts are self-hosted.
 - **One place maps failures to UI behavior**, and every case is handled on its own: each contract error code, and each client-side failure (network, timeout, invalid response), has its own entry, message and channel. No shared fallback branch; the mapping is exhaustive, so a new code fails the type check. Input errors render inline at the display, unexpected failures raise a toast. Components contain no try/catch for API errors.
-- **No text in components.** Every visible string and accessible name goes through `t()` from the translation setup; copy lives in the translation resources and nowhere else. Keys are typed. A lint rule rejects string literals in JSX.
+- **No text in components.** Every visible string and accessible name goes through `t()` from the translation setup; copy lives in the translation resources and nowhere else, including words kept in constant tables (key caps such as "Enter"). Only mathematical symbols and digits may be literals. Keys are typed. A lint rule rejects string literals in JSX.
 - Folders follow the project structure below. A new file goes where the structure says, not where it is convenient.
 - Tests: Vitest and Testing Library, MSW mocking the API from the contract. Reducer covered exhaustively, plus the keyboard map, the error mapping and the main user flows. Query by role and accessible name.
 - No router, form library or component kit. Every dependency must be justifiable in one sentence in the README.
@@ -51,11 +51,11 @@ src/
   utils/                 pure helpers shared by more than one feature
 ```
 
-- **Where a thing lives is decided by who uses it.** Used by one feature: inside that feature. Used by two: lift it to `components/ui`, `hooks` or `utils`. Never lift in advance.
+- **Where a thing lives is decided by who uses it.** Used by one feature: inside that feature. Used by two: lift it to `components/ui`, `hooks` or `utils`. Never lift in advance. The one exception is anything that styles a raw `button` (keys, text buttons, icon buttons): it is a primitive and always lives in `components/ui`.
 - **A feature is imported only through its `index.ts`.** No imports into another feature's `components/` or `hooks/`. `components/ui` never imports from `features`.
 - **Create a subfolder when it has something to hold.** A feature with one component still gets `components/`; it does not get empty `consts/` or `types/`.
 - **Imports:** `@/` for anything outside the current folder or feature, relative paths inside it. No `../../`.
-- **Tests sit next to the file they test** (`Button.tsx`, `Button.test.tsx`). Only setup and cross-cutting checks live in `test/`.
+- **Tests sit next to the file they test** (`Button.tsx`, `Button.test.tsx`), and so do fixtures used by one group of tests. Only setup, page helpers and cross-cutting checks live in `test/`.
 - **One component per file, named after it.** Hooks are `useThing.ts`. No barrel files except a feature's `index.ts`, which only re-exports.
 - Features: `features/header` exists; the calculator and the tape become `features/calculator` and `features/tape`.
 

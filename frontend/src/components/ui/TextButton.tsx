@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 
-export function FooterButton(props: ComponentProps<'button'>) {
+export function TextButton(props: ComponentProps<'button'>) {
   return (
     <button
       type="button"
