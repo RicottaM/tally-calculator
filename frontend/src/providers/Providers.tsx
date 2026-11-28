@@ -29,7 +29,7 @@ export function Providers({ children }: { children: ReactNode }) {
         {children}
         {notices.map((notice) => (
           <Toast
-            key={notice.code}
+            key={notice.action}
             message={t(notice.messageKey)}
             actionLabel={t(`actions.${notice.action}`)}
             onAction={notice.action === 'retry' ? notice.retry : reload}
