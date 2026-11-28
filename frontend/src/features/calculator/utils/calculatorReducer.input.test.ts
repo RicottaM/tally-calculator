@@ -10,6 +10,7 @@ const point: CalculatorAction = { type: 'decimalPoint' }
 const sign: CalculatorAction = { type: 'toggleSign' }
 const backspace: CalculatorAction = { type: 'backspace' }
 const clear: CalculatorAction = { type: 'clear' }
+const reuse: CalculatorAction = { type: 'reuse', value: '930' }
 
 const transitions: Transition[] = [
   ['initial', seven, { value: '7', entering: true }],
@@ -51,6 +52,14 @@ const transitions: Transition[] = [
   ['result', clear, states.initial],
   ['unaryOperand', clear, states.initial],
   ['failed', clear, states.initial],
+
+  ['initial', reuse, { value: '930' }],
+  ['typing', reuse, { value: '930', entering: false }],
+  ['operatorChosen', reuse, { value: '930' }],
+  ['secondOperand', reuse, { value: '930', entering: false }],
+  ['result', reuse, { value: '930', completed: null }],
+  ['unaryOperand', reuse, { value: '930', completed: null }],
+  ['failed', reuse, { value: '930', error: null }],
 ]
 
 const edits: [string, string, CalculatorAction, string][] = [
