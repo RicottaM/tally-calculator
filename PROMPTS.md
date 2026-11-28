@@ -39,4 +39,5 @@ Significant instructions given during the build, newest last.
 
 | Date | Phase or issue | Instruction | Result |
 |---|---|---|---|
-| 2026-11-28 | Phase 0 | Questioned whether the Docker image and the `/verify` command are worth keeping if the app ends up deployed on Vercel. | Docker stays because the assignment requires it. The smoke test is one script shared by CI and `/verify`. The hosting choice is deferred and the HTTP handler is kept independent of it. |
+| 2026-11-28 | Phase 0 | Questioned whether the Docker image and the `/verify` command are worth keeping if the app ends up deployed on Vercel. | Docker stays: it is the one optional deliverable the assignment names, and it lets an evaluator run everything with one command. The smoke test is one script shared by CI and `/verify`. The hosting choice is deferred and the HTTP handler is kept independent of it. |
+| 2026-11-28 | Issue 1 | Added a rule: no comments in code. Questioned the amount of Go in the scaffold. | Comments removed; names carry the meaning. A 300-line test of the Makefile and CI configuration was dropped, since CI itself proves they work. |
