@@ -24,17 +24,7 @@ export function Calculator({ calculator, onBrowse }: CalculatorProps) {
   const { state, press, isPending } = calculator
   const keypad = useRef<HTMLDivElement>(null)
   const calculating = useDelayed(isPending, SPINNER_DELAY_MS)
-  useKeyboardInput(
-    {
-      onAction: press,
-      onBrowse: (direction) => {
-        if (!isPending) {
-          onBrowse(direction)
-        }
-      },
-    },
-    keypad,
-  )
+  useKeyboardInput({ onAction: press, onBrowse }, keypad)
 
   return (
     <section aria-label={t('calculator.label')} className="flex flex-col gap-3.5 md:gap-5">
