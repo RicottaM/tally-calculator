@@ -1,4 +1,4 @@
 dist
 coverage
 package-lock.json
-src/api/schema.d.ts
+src/api/schema/contract.d.ts

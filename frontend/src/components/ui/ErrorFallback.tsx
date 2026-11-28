@@ -1,0 +1,23 @@
+import { useTranslation } from '@/i18n/i18n'
+
+import { Button } from './Button'
+
+export function ErrorFallback() {
+  const { t } = useTranslation()
+
+  return (
+    <div
+      role="alert"
+      className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-bg p-4 font-sans text-text"
+    >
+      <p className="text-[15px] font-medium">{t('errorBoundary.message')}</p>
+      <Button
+        onClick={() => {
+          window.location.reload()
+        }}
+      >
+        {t('actions.reload')}
+      </Button>
+    </div>
+  )
+}

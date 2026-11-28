@@ -11,13 +11,53 @@ paths:
 - Zod validates API responses and data read from `localStorage`.
 - Calculator state is a pure reducer, tested without rendering. No global state library.
 - Accessible primitives (Radix UI or equivalent) for the popover, the mobile sheet and the toast.
-- Motion for the animations in `DESIGN.md`, all disabled under `prefers-reduced-motion`.
+- Motion for the tape animations in `DESIGN.md`. A plain fade or slide (toast, popover) is a CSS keyframe. All of it is disabled under `prefers-reduced-motion`.
 - Fonts are self-hosted.
 - **One place maps failures to UI behavior**, and every case is handled on its own: each contract error code, and each client-side failure (network, timeout, invalid response), has its own entry, message and channel. No shared fallback branch; the mapping is exhaustive, so a new code fails the type check. Input errors render inline at the display, unexpected failures raise a toast. Components contain no try/catch for API errors.
 - **No text in components.** Every visible string and accessible name goes through `t()` from the translation setup; copy lives in the translation resources and nowhere else. Keys are typed. A lint rule rejects string literals in JSX.
-- Feature-based folders: the calculator feature (reducer, hooks, components), an API layer (generated types, client, error mapping), shared UI primitives.
+- Folders follow the project structure below. A new file goes where the structure says, not where it is convenient.
 - Tests: Vitest and Testing Library, MSW mocking the API from the contract. Reducer covered exhaustively, plus the keyboard map, the error mapping and the main user flows. Query by role and accessible name.
 - No router, form library or component kit. Every dependency must be justifiable in one sentence in the README.
+
+## Project structure
+
+```
+src/
+  main.tsx, App.tsx      entry point and composition root, nothing else
+  icons.tsx              every icon, as small components
+  api/
+    client.ts            the only code that calls fetch
+    errors/              ApiError, error codes, failureHandling
+    mutations/           one hook per server interaction (useCalculate)
+    schema/              contract.d.ts (generated) and the Zod response schemas
+  components/
+    ui/                  shared primitives with no feature knowledge (Button, IconButton, Toast)
+    layout/              page-level layout (MainLayout)
+  features/
+    <feature>/
+      index.ts           the only file other code imports from
+      <Feature>.tsx      the feature's main component (Header.tsx)
+      components/        components used only by this feature
+      hooks/             hooks used only by this feature
+      utils/             pure logic: reducers, formatters, key maps
+      consts/, types/    when the feature has more than a couple
+  consts/                constants shared across folders (storage keys)
+  hooks/                 hooks shared by more than one feature
+  i18n/                  i18n.ts and translations/en.ts
+  providers/             app-wide providers and the query client
+  styles/                globals.css and tokens.css
+  test/                  test setup, MSW server, cross-cutting source checks
+  types/                 module augmentations (*.d.ts)
+  utils/                 pure helpers shared by more than one feature
+```
+
+- **Where a thing lives is decided by who uses it.** Used by one feature: inside that feature. Used by two: lift it to `components/ui`, `hooks` or `utils`. Never lift in advance.
+- **A feature is imported only through its `index.ts`.** No imports into another feature's `components/` or `hooks/`. `components/ui` never imports from `features`.
+- **Create a subfolder when it has something to hold.** A feature with one component still gets `components/`; it does not get empty `consts/` or `types/`.
+- **Imports:** `@/` for anything outside the current folder or feature, relative paths inside it. No `../../`.
+- **Tests sit next to the file they test** (`Button.tsx`, `Button.test.tsx`). Only setup and cross-cutting checks live in `test/`.
+- **One component per file, named after it.** Hooks are `useThing.ts`. No barrel files except a feature's `index.ts`, which only re-exports.
+- Features: `features/header` exists; the calculator and the tape become `features/calculator` and `features/tape`.
 
 ## Design
 
@@ -32,7 +72,7 @@ Write each of these once and use it everywhere. Do not add others without a seco
 - **API client.** One typed client built on the generated contract types is the only code that calls `fetch`. It sets headers and the timeout, validates responses with Zod, and turns every failure into one `ApiError` type. An `ApiError` always carries a code, never only a message: the contract's code for a server answer, and a client-side code (`network_error`, `timeout`, `invalid_response`) for the rest. Handling and translation keys are chosen by code.
 - **Query hooks.** Components never call the client or `useMutation` directly. Each server interaction is a custom hook (`useCalculate`), so query configuration lives in one place.
 - **Persisted state.** One hook reads and writes `localStorage` through a Zod schema with a fallback. The tape and the theme both use it.
-- **UI primitives.** Buttons, icon buttons and keys are built from shared primitives in the UI folder, with variants as props. A feature never restyles a raw `button`.
+- **UI primitives.** Buttons, icon buttons and keys are built from shared primitives in `components/ui`, with variants as props. A feature never restyles a raw `button`.
 - **Feature boundary.** A feature exposes what others may use through its `index.ts`. No imports into another feature's internals.
 
 ## Conventions

@@ -53,8 +53,9 @@ Implement as CSS custom properties on `:root`, switched with a `data-theme` attr
 | `error-on-paper` | `#B93A0B` | `#B93A0B` | error text on the tape |
 | `toast-bg` | `#15181A` | `#F1F3EF` | toast |
 | `toast-text` | `#FFFFFF` | `#101312` | |
+| `logo-accent` | `#8E9BFF` | `#2B3FE0` | display line of the logo glyph |
 
-Values marked in the mockups cover light desktop and dark mobile. `error` (dark), `paper-hover` (dark) and the dark toast pair are not in a mockup and were derived; verify their contrast.
+Values marked in the mockups cover light desktop and dark mobile. `error` (dark), `paper-hover` (dark) and the dark toast pair are not in a mockup and were derived. Their contrast is verified by a test that computes the ratio of every text and background pair in both themes; the lowest is `error-on-paper` on `paper` in the dark theme at 4.58:1.
 
 All text must meet WCAG AA: 4.5:1, or 3:1 at 24 px and above. Check every pair when changing a token.
 
@@ -86,7 +87,7 @@ Two families, self-hosted (no requests to a font CDN):
 - Key radius 14 px. Popover radius 14 px. Toast radius 12 px. Footer button radius 10 px. `kbd` radius 5 px.
 - Key height 60 px desktop, 56 px mobile. Key gap 10 px desktop, 8 px mobile.
 - Every interactive target is at least 44 × 44 px.
-- Focus ring: 3 px solid `accent`, 2 px offset, on `:focus-visible` only.
+- Focus ring: 3 px solid `accent`, 2 px offset, on `:focus-visible` only. On the toast the ring is `toast-text`, because `accent` does not reach 3:1 against `toast-bg`.
 - Tape shadow: `drop-shadow(0 6px 14px rgba(21,24,26,0.10))` applied to the paper including its torn edge.
 - Popover shadow: `0 12px 32px rgba(21,24,26,0.18)`.
 
@@ -171,7 +172,7 @@ Four key styles: digit, function, operator, equals (see tokens). Icon and symbol
 
 ### Toast
 
-Bottom of the viewport, centered on mobile, bottom-right on desktop. Message on the left, one action button on the right ("Retry"), 44 px tall. `role="status"`. Stays until dismissed or until the retry succeeds; never stacks more than one message of the same kind.
+Bottom of the viewport, centered on mobile, bottom-right on desktop. Message on the left, one action button on the right, 44 px tall: "Retry" or "Reload", as listed under Errors. `role="status"`. Stays until dismissed (swipe, or Escape while it has focus) or until a calculation succeeds again; never stacks more than one message of the same kind. At most 400 px wide.
 
 ## Behavior
 
@@ -205,12 +206,31 @@ Keys with Ctrl, Cmd or Alt held are ignored so browser shortcuts keep working. T
 
 ### Errors
 
-Two channels, chosen by the kind of error, in one place in the code:
+Two channels, chosen by the kind of failure, in one place in the code. Every case has its own entry and its own message; there is no generic fallback.
 
-- **Inline, for errors caused by the input** (division by zero, square root of a negative number, result out of range, invalid operand). The message replaces the expression line in `error`, with an icon, and the rule under the display turns 2 px `error`. The input stays editable. The tape gets a struck-through line. `role="alert"`.
-- **Toast, for unexpected failures** (network down, timeout, server error). Message "Can't reach the calculation service" with "Retry". The input and tape are untouched, and retry repeats the same request.
+- **Inline, for errors caused by the input.** The message replaces the expression line in `error`, with an icon, and the rule under the display turns 2 px `error`. The input stays editable. The tape gets a struck-through line. `role="alert"`.
+- **Toast, for unexpected failures.** The input and tape are untouched. Where trying again can help, the toast has a "Retry" button that repeats the same request. Where it cannot (the page itself sent something the service does not accept), the message asks for a reload and the button is "Reload".
 
-Error messages are short, plain, and never blame: "Can't divide by zero", "Can't take the root of a negative number", "Result is out of range".
+| Case | Channel | Action | Message |
+|---|---|---|---|
+| Division by zero | inline | | Can't divide by zero |
+| Square root of a negative number | inline | | Can't take the root of a negative number |
+| Invalid exponent | inline | | Exponent must be a whole number, −1000 to 1000 |
+| Result out of range | inline | | Result is out of range |
+| Invalid operand | inline | | That number can't be used |
+| Network failure | toast | Retry | Can't reach the calculation service |
+| Timeout | toast | Retry | The calculation service is taking too long |
+| Server error | toast | Retry | The calculation service ran into a problem |
+| Unexpected response | toast | Retry | The calculation service sent an unexpected answer |
+| Malformed request | toast | Reload | The request was not understood. Reload the page |
+| Wrong request format | toast | Reload | The request was sent in the wrong format. Reload the page |
+| Request too large | toast | Reload | The request was too large. Reload the page |
+| Unknown operation | toast | Reload | This operation is not available. Reload the page |
+| Method not allowed | toast | Reload | This operation is not allowed. Reload the page |
+
+Error messages are short, plain, and never blame.
+
+If rendering itself fails, the page shows a plain fallback, "Something went wrong", with a "Reload" button instead of a blank screen.
 
 ### Calculating
 

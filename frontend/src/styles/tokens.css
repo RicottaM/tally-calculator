@@ -1,0 +1,82 @@
+:root {
+  color-scheme: light;
+  --bg: #eceeea;
+  --text: #15181a;
+  --text-muted: #5b625c;
+  --border: #cdd2ca;
+  --rule: #c4c9c1;
+  --key-digit-bg: #ffffff;
+  --key-digit-border: #d5d9d2;
+  --key-fn-bg: #dde1da;
+  --key-op-bg: #15181a;
+  --key-op-text: #ffffff;
+  --accent: #2b3fe0;
+  --accent-text: #ffffff;
+  --paper: #ffffff;
+  --paper-text: #15181a;
+  --paper-muted: #666c66;
+  --paper-divider: #d5d9d2;
+  --paper-accent: #2b3fe0;
+  --paper-hover: #f1f3ef;
+  --slot: #15181a;
+  --error: #b93a0b;
+  --error-on-paper: #b93a0b;
+  --toast-bg: #15181a;
+  --toast-text: #ffffff;
+  --logo-accent: #8e9bff;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #101312;
+  --text: #f1f3ef;
+  --text-muted: #a3aba4;
+  --border: #3a413d;
+  --rule: #3a413d;
+  --key-digit-bg: #1c201e;
+  --key-digit-border: #2a302d;
+  --key-fn-bg: #2a302d;
+  --key-op-bg: #f1f3ef;
+  --key-op-text: #101312;
+  --accent: #8e9bff;
+  --accent-text: #0b0e1f;
+  --paper: #e9e6dc;
+  --paper-muted: #5a5f58;
+  --paper-divider: #c2bfb3;
+  --paper-hover: #dedbd0;
+  --slot: #3a413d;
+  --error: #ff9b73;
+  --toast-bg: #f1f3ef;
+  --toast-text: #101312;
+  --logo-accent: #2b3fe0;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-rule: var(--rule);
+  --color-key-digit-bg: var(--key-digit-bg);
+  --color-key-digit-border: var(--key-digit-border);
+  --color-key-fn-bg: var(--key-fn-bg);
+  --color-key-op-bg: var(--key-op-bg);
+  --color-key-op-text: var(--key-op-text);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-paper: var(--paper);
+  --color-paper-text: var(--paper-text);
+  --color-paper-muted: var(--paper-muted);
+  --color-paper-divider: var(--paper-divider);
+  --color-paper-accent: var(--paper-accent);
+  --color-paper-hover: var(--paper-hover);
+  --color-slot: var(--slot);
+  --color-error: var(--error);
+  --color-error-on-paper: var(--error-on-paper);
+  --color-toast-bg: var(--toast-bg);
+  --color-toast-text: var(--toast-text);
+  --color-logo-accent: var(--logo-accent);
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+}

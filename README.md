@@ -28,6 +28,17 @@ Built as a take-home assignment: a React frontend that talks to a Go REST API.
 - **Contract first.** One OpenAPI file defines the API and its error codes, so frontend and backend cannot drift apart.
 - **Two kinds of errors.** Mistakes in the input show next to the display. Unexpected failures show as a toast with a retry.
 
+### Frontend dependencies
+
+| Dependency | Why it is here |
+|---|---|
+| Tailwind CSS | Styles written against the design tokens, with no hand-kept stylesheet per component. |
+| TanStack Query | One mutation with loading and error state, and one place to handle every API failure. |
+| Zod | Checks what the API and `localStorage` return before the app trusts it. |
+| Radix UI | Accessible toast, popover and sheet without writing focus and screen-reader handling by hand. |
+| i18next, react-i18next | All copy in one file with typed keys, so no text is hard-coded in a component. |
+| Fontsource (IBM Plex) | The two typefaces served from the app itself, with no request to a font CDN. |
+
 ## Development
 
 You need Go, Node 24 (24.15 or newer) and `make`. Exact versions are pinned in `backend/go.mod`, `.nvmrc` and `frontend/package.json`; `make` fetches the pinned Go toolchain by itself, and `npm` refuses an unsupported Node.

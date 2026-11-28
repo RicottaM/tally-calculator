@@ -1,7 +1,13 @@
+import { Providers } from '@/providers/Providers'
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
+import { MainLayout } from '@/components/layout/MainLayout'
+
 export function App() {
   return (
-    <main>
-      <h1>Tally</h1>
-    </main>
+    <ErrorBoundary>
+      <Providers>
+        <MainLayout />
+      </Providers>
+    </ErrorBoundary>
   )
 }
