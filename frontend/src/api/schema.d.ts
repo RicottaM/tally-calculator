@@ -180,7 +180,7 @@ export interface components {
          * @description Stable identifier of a failure. See "Errors" above.
          * @enum {string}
          */
-        ErrorCode: "not_found" | "method_not_allowed" | "unsupported_media_type" | "payload_too_large" | "malformed_request" | "invalid_operand" | "division_by_zero" | "negative_square_root" | "invalid_exponent" | "result_out_of_range" | "internal_error";
+        ErrorCode: "not_found" | "method_not_allowed" | "unsupported_media_type" | "payload_too_large" | "malformed_request" | "invalid_operand" | "invalid_exponent" | "division_by_zero" | "negative_square_root" | "result_out_of_range" | "internal_error";
         /** @description RFC 9457 problem details, extended with `code`. */
         Problem: {
             /**

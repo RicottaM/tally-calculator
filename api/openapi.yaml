@@ -70,9 +70,9 @@ info:
     | 413 | `payload_too_large` | The body is larger than 1024 bytes |
     | 400 | `malformed_request` | The body is not a JSON object with exactly the fields of the endpoint, each a string |
     | 400 | `invalid_operand` | A field is not a number in the accepted form |
+    | 422 | `invalid_exponent` | The exponent is not a whole number from -1000 to 1000 |
     | 422 | `division_by_zero` | Dividing by zero |
     | 422 | `negative_square_root` | Square root of a negative number |
-    | 422 | `invalid_exponent` | The exponent is not a whole number from -1000 to 1000 |
     | 422 | `result_out_of_range` | The result has more than 20 integer digits |
     | 500 | `internal_error` | Anything unexpected |
 servers:
@@ -125,12 +125,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
               examples:
                 result_out_of_range:
-                  value:
-                    type: about:blank
-                    title: Unprocessable Content
-                    status: 422
-                    code: result_out_of_range
-                    detail: The result has more than 20 integer digits.
+                  $ref: '#/components/examples/result_out_of_range'
         '500':
           $ref: '#/components/responses/InternalError'
   /api/v1/subtract:
@@ -173,12 +168,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
               examples:
                 result_out_of_range:
-                  value:
-                    type: about:blank
-                    title: Unprocessable Content
-                    status: 422
-                    code: result_out_of_range
-                    detail: The result has more than 20 integer digits.
+                  $ref: '#/components/examples/result_out_of_range'
         '500':
           $ref: '#/components/responses/InternalError'
   /api/v1/multiply:
@@ -221,12 +211,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
               examples:
                 result_out_of_range:
-                  value:
-                    type: about:blank
-                    title: Unprocessable Content
-                    status: 422
-                    code: result_out_of_range
-                    detail: The result has more than 20 integer digits.
+                  $ref: '#/components/examples/result_out_of_range'
         '500':
           $ref: '#/components/responses/InternalError'
   /api/v1/divide:
@@ -269,19 +254,9 @@ paths:
                 $ref: '#/components/schemas/Problem'
               examples:
                 division_by_zero:
-                  value:
-                    type: about:blank
-                    title: Unprocessable Content
-                    status: 422
-                    code: division_by_zero
-                    detail: Cannot divide by zero.
+                  $ref: '#/components/examples/division_by_zero'
                 result_out_of_range:
-                  value:
-                    type: about:blank
-                    title: Unprocessable Content
-                    status: 422
-                    code: result_out_of_range
-                    detail: The result has more than 20 integer digits.
+                  $ref: '#/components/examples/result_out_of_range'
         '500':
           $ref: '#/components/responses/InternalError'
   /api/v1/power:
@@ -324,26 +299,11 @@ paths:
                 $ref: '#/components/schemas/Problem'
               examples:
                 invalid_exponent:
-                  value:
-                    type: about:blank
-                    title: Unprocessable Content
-                    status: 422
-                    code: invalid_exponent
-                    detail: The exponent must be a whole number from -1000 to 1000.
+                  $ref: '#/components/examples/invalid_exponent'
                 division_by_zero:
-                  value:
-                    type: about:blank
-                    title: Unprocessable Content
-                    status: 422
-                    code: division_by_zero
-                    detail: Cannot divide by zero.
+                  $ref: '#/components/examples/division_by_zero'
                 result_out_of_range:
-                  value:
-                    type: about:blank
-                    title: Unprocessable Content
-                    status: 422
-                    code: result_out_of_range
-                    detail: The result has more than 20 integer digits.
+                  $ref: '#/components/examples/result_out_of_range'
         '500':
           $ref: '#/components/responses/InternalError'
   /api/v1/sqrt:
@@ -386,12 +346,7 @@ paths:
                 $ref: '#/components/schemas/Problem'
               examples:
                 negative_square_root:
-                  value:
-                    type: about:blank
-                    title: Unprocessable Content
-                    status: 422
-                    code: negative_square_root
-                    detail: Cannot take the square root of a negative number.
+                  $ref: '#/components/examples/negative_square_root'
         '500':
           $ref: '#/components/responses/InternalError'
   /api/v1/percent:
@@ -511,9 +466,9 @@ components:
         - payload_too_large
         - malformed_request
         - invalid_operand
+        - invalid_exponent
         - division_by_zero
         - negative_square_root
-        - invalid_exponent
         - result_out_of_range
         - internal_error
     Problem:
@@ -536,6 +491,35 @@ components:
         detail:
           type: string
           description: A sentence for a person reading logs. Not for display and not stable.
+  examples:
+    invalid_exponent:
+      value:
+        type: about:blank
+        title: Unprocessable Content
+        status: 422
+        code: invalid_exponent
+        detail: The exponent must be a whole number from -1000 to 1000.
+    division_by_zero:
+      value:
+        type: about:blank
+        title: Unprocessable Content
+        status: 422
+        code: division_by_zero
+        detail: Cannot divide by zero.
+    negative_square_root:
+      value:
+        type: about:blank
+        title: Unprocessable Content
+        status: 422
+        code: negative_square_root
+        detail: Cannot take the square root of a negative number.
+    result_out_of_range:
+      value:
+        type: about:blank
+        title: Unprocessable Content
+        status: 422
+        code: result_out_of_range
+        detail: The result has more than 20 integer digits.
   responses:
     BadRequest:
       description: The request is not valid for this endpoint.
