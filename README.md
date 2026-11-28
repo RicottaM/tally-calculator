@@ -4,6 +4,19 @@ A calculator with a paper tape. Every result prints onto a receipt, and clicking
 
 Built as a take-home assignment: a React frontend that talks to a Go REST API.
 
+![Tally: the paper tape on the left, the calculator on the right](docs/images/tally.png)
+
+## Run it
+
+With Docker:
+
+```sh
+docker build --tag tally .
+docker run --rm --publish 8080:8080 tally
+```
+
+Then open http://localhost:8080. The same two steps are `make docker-build` and `make docker-run`. One image serves the page and the API on one port, so there is nothing else to configure.
+
 ## What it does
 
 - Add, subtract, multiply, divide, power, square root, percent
@@ -26,12 +39,27 @@ Built as a take-home assignment: a React frontend that talks to a Go REST API.
 - **The server does the math.** Browsers use floating point, which loses precision. The API uses decimal arithmetic and sends numbers as strings.
 - **No database.** Calculations are stateless. The tape is kept in the browser.
 - **Contract first.** One OpenAPI file defines the API and its error codes, so frontend and backend cannot drift apart.
+- **One deployable.** The Go binary has the built frontend embedded and serves it next to the API. Same origin, so no CORS, and the final image holds nothing but that binary, running as a non-root user.
 - **Two kinds of errors.** Mistakes in the input show next to the display. Unexpected failures show as a red toast; the input is kept, so pressing `=` tries again.
 
-### Frontend dependencies
+### Precision and assumptions
+
+Where the assignment left something open, this is what I chose:
+
+- **Numbers** are decimal strings with at most 20 digits before and 20 after the point. No exponent notation.
+- **Results** are exact when they fit in 20 decimal places. Division, square root and negative powers are rounded to 20 places, half away from zero. Trailing zeros are dropped.
+- **A result with more than 20 whole digits** is an error (`result_out_of_range`), not a rounded or scientific value.
+- **Percent** is unary: `x %` is `x / 100`, so `200 × 10 %` is `200 × 0.1`.
+- **Power** takes a whole exponent from −1000 to 1000. `0^0` is `1`; zero to a negative power is a division by zero.
+- **A request body** may be at most 1024 bytes, and must hold exactly the fields of its endpoint.
+- **The display** shows up to 12 digits; the tape and the next calculation always use the full value.
+
+### Dependencies
 
 | Dependency | Why it is here |
 |---|---|
+| shopspring/decimal | Exact decimal arithmetic in Go; the only backend dependency. |
+| React | The UI is a small tree of components over one reducer. |
 | Tailwind CSS | Styles written against the design tokens, with no hand-kept stylesheet per component. |
 | TanStack Query | One mutation with loading and error state, and one place to handle every API failure. |
 | Zod | Checks what the API and `localStorage` return before the app trusts it. |
@@ -56,6 +84,20 @@ make smoke     # call every endpoint of a running server
 
 `make help` lists every target.
 
+To work on one side only: `make dev-backend` runs the API on :8080, and `make dev-frontend` runs Vite on :5173. `make build` followed by `./backend/bin/server` runs the production build without Docker. With an image running, `make smoke` checks the page, one calculation per operation and one request per error code; `BASE_URL` points it elsewhere.
+
+### Tests and coverage
+
+`make test` runs everything. `make coverage` writes HTML reports to `backend/coverage/` and `frontend/coverage/`, and CI uploads both.
+
+| Layer | Statements covered |
+|---|---|
+| Go, `internal/calculator` | 96.7% |
+| Go, `internal/httpapi` | 97.3% |
+| Frontend | 99.2% |
+
+The Go total reads 85.6% because `cmd/server` is tested by starting the real binary, which the coverage tool does not see.
+
 ## API
 
 One endpoint per operation, under `/api/v1`: `add`, `subtract`, `multiply`, `divide`, `power`, `sqrt`, `percent`. Numbers go in and come out as strings.
@@ -73,10 +115,17 @@ curl -X POST localhost:8080/api/v1/divide \
 #      "code":"division_by_zero","detail":"Cannot divide by zero."}
 ```
 
-The full contract, with every error code and the rounding rules, is in [api/openapi.yaml](api/openapi.yaml). `make smoke` checks every endpoint of a running server against it.
+There is a `curl` example for every operation and every error code in [docs/api.md](docs/api.md). The full contract, with the rounding rules, is in [api/openapi.yaml](api/openapi.yaml), and `make smoke` checks a running server against it.
+
+## What was left out
+
+- **A database.** Nothing is shared between users, and the tape is private to a browser. Accounts, or a tape that follows you across devices, would justify one.
+- **Rate limiting.** The service sits behind nothing and holds no state worth protecting. A public deployment would get it at the proxy, not in this code.
+- **Deployment.** The image runs anywhere containers run; picking a host was out of scope.
+- **More languages.** All copy already goes through one translation file, so adding one is a file, not a refactor.
 
 ## How it was made
 
 With an AI-assisted workflow, kept in `.claude/`: each feature starts as an issue with acceptance criteria, tests are written from those criteria first, and every change goes through a pull request that I reviewed and merged myself. My main backend stack is Node with TypeScript and NestJS; before this I had only brief exposure to Go, in one project.
 
-The prompts are in [PROMPTS.md](PROMPTS.md). The design spec is in [docs/design/DESIGN.md](docs/design/DESIGN.md).
+The prompts are in [PROMPTS.md](PROMPTS.md). The design spec is in [docs/design/DESIGN.md](docs/design/DESIGN.md). The prompts are in [PROMPTS.md](PROMPTS.md), and [docs/workflow.md](docs/workflow.md) shows how to use the same commands to extend the product.
