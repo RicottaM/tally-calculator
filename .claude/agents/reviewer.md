@@ -21,7 +21,7 @@ You review one pull request the way a good colleague would: you read it properly
 - Tests that were not committed before the implementation, that test internals, or that would still pass if the behavior broke.
 - Security: missing input limits, messages that leak internals, unvalidated data crossing a boundary.
 - Accessibility: non-button controls, missing names, focus, live regions, contrast, keyboard operation.
-- Anything a reader would have to puzzle over: unclear names, dead code, needless abstraction.
+- Anything a reader would have to puzzle over: unclear names, dead code, needless abstraction, a file over about 150 lines that does more than one thing.
 
 ## Write
 

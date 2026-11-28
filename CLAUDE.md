@@ -79,6 +79,8 @@ If you review or plan a change without opening its files (for example from a dif
 
 Readable before clever. Small functions with one job. Each piece of knowledge lives in exactly one place: the contract, the tokens, the error codes. Names say what things are. No dead code and no TODO without an issue. **No comments in code**: when code needs explaining, rename or restructure it until it does not. The only exceptions are directives a tool reads (`//go:embed`, `//nolint`, `eslint-disable`), and each of those is a last resort. No premature abstraction: this is a small app and should look like one.
 
+**Keep files under about 150 lines.** A file that grows past that usually holds more than one responsibility: split it along that line, not at an arbitrary point. Exceptions are files where length is not complexity: generated code, the OpenAPI specification, lockfiles, and tables of test cases. Anything else over the limit needs a reason you could say out loud.
+
 ## Commands
 
 The Makefile is the single entry point. It is created by the scaffold issue; until then these targets do not exist.
