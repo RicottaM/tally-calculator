@@ -1,6 +1,8 @@
 import { Toast as ToastPrimitive } from 'radix-ui'
 import type { ReactNode } from 'react'
 
+const VISIBLE_FOR_MS = 6000
+
 interface ToastRegionProps {
   toastLabel: string
   regionLabel: string
@@ -9,7 +11,7 @@ interface ToastRegionProps {
 
 export function ToastRegion({ toastLabel, regionLabel, children }: ToastRegionProps) {
   return (
-    <ToastPrimitive.Provider duration={Infinity} label={toastLabel}>
+    <ToastPrimitive.Provider duration={VISIBLE_FOR_MS} label={toastLabel}>
       {children}
       <ToastPrimitive.Viewport
         label={regionLabel}

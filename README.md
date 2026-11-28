@@ -26,7 +26,7 @@ Built as a take-home assignment: a React frontend that talks to a Go REST API.
 - **The server does the math.** Browsers use floating point, which loses precision. The API uses decimal arithmetic and sends numbers as strings.
 - **No database.** Calculations are stateless. The tape is kept in the browser.
 - **Contract first.** One OpenAPI file defines the API and its error codes, so frontend and backend cannot drift apart.
-- **Two kinds of errors.** Mistakes in the input show next to the display. Unexpected failures show as a toast with a retry.
+- **Two kinds of errors.** Mistakes in the input show next to the display. Unexpected failures show as a red toast; the input is kept, so pressing `=` tries again.
 
 ### Frontend dependencies
 

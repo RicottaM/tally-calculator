@@ -1,3 +1,4 @@
+import { Calculator } from '@/features/calculator'
 import { Header } from '@/features/header'
 
 export function MainLayout() {
@@ -7,7 +8,9 @@ export function MainLayout() {
         <Header />
         <main className="flex min-h-0 flex-1 flex-col gap-3.5 md:flex-row md:items-start md:justify-center md:gap-[72px]">
           <div className="min-h-0 min-w-0 flex-1 md:max-w-[400px]" />
-          <div className="min-w-0 md:max-w-[400px] md:flex-1" />
+          <div className="min-w-0 md:max-w-[400px] md:flex-1">
+            <Calculator />
+          </div>
         </main>
       </div>
     </div>

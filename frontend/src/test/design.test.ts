@@ -33,8 +33,8 @@ const tokens: [string, string, string][] = [
   ['slot', '#15181A', '#3A413D'],
   ['error', '#B93A0B', '#FF9B73'],
   ['error-on-paper', '#B93A0B', '#B93A0B'],
-  ['toast-bg', '#15181A', '#F1F3EF'],
-  ['toast-text', '#FFFFFF', '#101312'],
+  ['toast-bg', '#B93A0B', '#B93A0B'],
+  ['toast-text', '#FFFFFF', '#FFFFFF'],
   ['logo-accent', '#8E9BFF', '#2B3FE0'],
 ]
 
