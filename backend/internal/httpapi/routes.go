@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"path"
@@ -14,7 +15,7 @@ type api struct {
 	mux    *http.ServeMux
 }
 
-func NewHandler(cfg Config, logger *slog.Logger) http.Handler {
+func NewHandler(cfg Config, logger *slog.Logger, frontend fs.FS) http.Handler {
 	api := &api{cfg: cfg, logger: logger, mux: http.NewServeMux()}
 
 	api.route(http.MethodPost, "/api/v1/add", api.binary(calculator.Add, "a", "b"))
@@ -25,7 +26,9 @@ func NewHandler(cfg Config, logger *slog.Logger) http.Handler {
 	api.route(http.MethodPost, "/api/v1/sqrt", api.unary(calculator.Sqrt, "value"))
 	api.route(http.MethodPost, "/api/v1/percent", api.unary(calculator.Percent, "value"))
 	api.route(http.MethodGet, "/api/v1/health", health)
-	api.mux.Handle("/", Adapt(logger, notFound))
+	api.mux.Handle("/api", Adapt(logger, notFound))
+	api.mux.Handle("/api/", Adapt(logger, notFound))
+	api.mux.Handle("/", Adapt(logger, static(frontend)))
 
 	return Middleware(logger)(api.cleanPathsOnly(api.mux))
 }

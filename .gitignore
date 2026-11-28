@@ -1,6 +1,8 @@
 node_modules/
 frontend/dist/
 backend/bin/
+backend/internal/web/dist/*
+!backend/internal/web/dist/.gitkeep
 coverage/
 .env
 .env.*
