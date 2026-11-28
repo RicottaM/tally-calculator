@@ -121,11 +121,12 @@ There is a `curl` example for every operation and every error code in [docs/api.
 
 - **A database.** Nothing is shared between users, and the tape is private to a browser. Accounts, or a tape that follows you across devices, would justify one.
 - **Rate limiting.** The service sits behind nothing and holds no state worth protecting. A public deployment would get it at the proxy, not in this code.
-- **Deployment.** The image runs anywhere containers run; picking a host was out of scope.
+- **Deployment.** The image runs anywhere containers run; picking a host was out of scope. A public demo would justify it, and would need nothing in this code beyond the `PORT` variable.
+- **Compression of static files.** The server sends them as they are. In front of real traffic a proxy or CDN does this better than application code; without one, gzip in the file handler would be the next step.
 - **More languages.** All copy already goes through one translation file, so adding one is a file, not a refactor.
 
 ## How it was made
 
 With an AI-assisted workflow, kept in `.claude/`: each feature starts as an issue with acceptance criteria, tests are written from those criteria first, and every change goes through a pull request that I reviewed and merged myself. My main backend stack is Node with TypeScript and NestJS; before this I had only brief exposure to Go, in one project.
 
-The prompts are in [PROMPTS.md](PROMPTS.md). The design spec is in [docs/design/DESIGN.md](docs/design/DESIGN.md). The prompts are in [PROMPTS.md](PROMPTS.md), and [docs/workflow.md](docs/workflow.md) shows how to use the same commands to extend the product.
+The prompts are in [PROMPTS.md](PROMPTS.md). The design spec is in [docs/design/DESIGN.md](docs/design/DESIGN.md). [docs/workflow.md](docs/workflow.md) shows how to use the same commands to extend the product.

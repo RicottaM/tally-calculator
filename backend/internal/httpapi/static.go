@@ -2,9 +2,12 @@ package httpapi
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"io/fs"
 	"net/http"
 	"path"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -12,6 +15,7 @@ import (
 const (
 	indexFile      = "index.html"
 	hashedFiles    = "assets/"
+	hiddenPrefix   = "."
 	cacheForAYear  = "public, max-age=31536000, immutable"
 	alwaysValidate = "no-cache"
 )
@@ -31,6 +35,9 @@ func static(frontend fs.FS) HandlerFunc {
 		if name == "" {
 			name = indexFile
 		}
+		if strings.HasPrefix(path.Base(name), hiddenPrefix) {
+			return errNotFound
+		}
 		content, err := fs.ReadFile(frontend, name)
 		if err != nil {
 			return errNotFound
@@ -41,6 +48,7 @@ func static(frontend fs.FS) HandlerFunc {
 		}
 		w.Header().Set("Content-Type", contentTypeOf(name))
 		w.Header().Set("Cache-Control", cachePolicyOf(name))
+		w.Header().Set("ETag", validatorOf(content))
 		http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(content))
 		return nil
 	}
@@ -51,6 +59,11 @@ func contentTypeOf(name string) string {
 		return contentType
 	}
 	return "application/octet-stream"
+}
+
+func validatorOf(content []byte) string {
+	sum := sha256.Sum256(content)
+	return strconv.Quote(hex.EncodeToString(sum[:8]))
 }
 
 func cachePolicyOf(name string) string {

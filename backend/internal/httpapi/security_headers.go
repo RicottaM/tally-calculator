@@ -2,7 +2,7 @@ package httpapi
 
 import "net/http"
 
-const contentSecurityPolicy = "default-src 'self'; style-src 'self' 'unsafe-inline'; " +
+const contentSecurityPolicy = "default-src 'self'; style-src-elem 'self' 'unsafe-inline'; " +
 	"base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 func secureHeaders(next http.Handler) http.Handler {
