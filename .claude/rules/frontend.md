@@ -13,7 +13,8 @@ paths:
 - Accessible primitives (Radix UI or equivalent) for the popover, the mobile sheet and the toast.
 - Motion for the animations in `DESIGN.md`, all disabled under `prefers-reduced-motion`.
 - Fonts are self-hosted.
-- **One place maps API error codes to UI behavior**: input errors render inline at the display, unexpected failures raise a toast with Retry. Components contain no try/catch for API errors.
+- **One place maps failures to UI behavior**, and every case is handled on its own: each contract error code, and each client-side failure (network, timeout, invalid response), has its own entry, message and channel. No shared fallback branch; the mapping is exhaustive, so a new code fails the type check. Input errors render inline at the display, unexpected failures raise a toast. Components contain no try/catch for API errors.
+- **No text in components.** Every visible string and accessible name goes through `t()` from the translation setup; copy lives in the translation resources and nowhere else. Keys are typed. A lint rule rejects string literals in JSX.
 - Feature-based folders: the calculator feature (reducer, hooks, components), an API layer (generated types, client, error mapping), shared UI primitives.
 - Tests: Vitest and Testing Library, MSW mocking the API from the contract. Reducer covered exhaustively, plus the keyboard map, the error mapping and the main user flows. Query by role and accessible name.
 - No router, form library or component kit. Every dependency must be justifiable in one sentence in the README.
