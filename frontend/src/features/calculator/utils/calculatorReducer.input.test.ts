@@ -65,6 +65,7 @@ const edits: [string, string, CalculatorAction, string][] = [
   ['backspace removes the point', '1.', backspace, '1'],
   ['backspace on the last digit leaves zero', '7', backspace, '0'],
   ['backspace on the last negative digit leaves zero', '-5', backspace, '0'],
+  ['backspace never leaves a negative zero', '-0.', backspace, '0'],
 ]
 
 describe('calculator reducer: entering a number', () => {
