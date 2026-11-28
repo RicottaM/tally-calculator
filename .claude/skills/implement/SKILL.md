@@ -1,0 +1,17 @@
+---
+name: implement
+description: Implement a GitHub issue test-first and open a pull request for human review
+argument-hint: <issue number>
+disable-model-invocation: true
+---
+
+Implement issue #$ARGUMENTS. Follow these steps in order.
+
+1. **Prepare.** Read `CLAUDE.md` and the issue (`gh issue view $ARGUMENTS`). Confirm the issues it depends on are closed. If a criterion is unclear or untestable, stop and ask. Update `main` (`git switch main && git pull`) and create a branch named `<type>/$ARGUMENTS-<short-slug>`, where type is a Conventional Commits type.
+2. **Tests first.** Use the `test-author` subagent. Give it only: the issue number, the acceptance criteria copied verbatim, and the paths of the contract and `DESIGN.md` sections the issue names. Do not describe how you plan to implement anything. When it returns, run the tests and confirm they fail for the right reason (missing behavior, not a broken test setup). Commit them alone: `test: ... (#$ARGUMENTS)`.
+3. **Implement** until the tests pass. Do not weaken or delete a test to make it pass; if a test contradicts the criteria, say so and ask. Add tests of your own for details the criteria do not cover.
+4. **Check.** Run `make lint` and `make test`. Both must pass. For UI work, run the app and check the result against `DESIGN.md` in both themes, at desktop width and at 390 px and 320 px.
+5. **Pull request.** Push the branch and open a pull request with `gh pr create`, filling in `.github/pull_request_template.md` honestly, with `Closes #$ARGUMENTS`. If the user gave a significant instruction during this work, the build log row in `PROMPTS.md` is part of this pull request.
+6. **Review.** Follow `.claude/skills/review/SKILL.md` for the new pull request.
+7. **Fix findings.** Fix every blocking and major finding in the same pull request. A finding that is a bug gets a failing regression test first. Reply on the pull request with what was fixed and what was not and why.
+8. **Stop.** Report the pull request URL, what was done, the review outcome, and anything the user should look at closely. Do not merge.
