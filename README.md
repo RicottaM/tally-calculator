@@ -40,9 +40,29 @@ make lint      # linters, formatting and type check
 make coverage  # reports in backend/coverage/ and frontend/coverage/
 make build     # frontend bundle and Go binary
 make generate  # TypeScript types from api/openapi.yaml
+make smoke     # call every endpoint of a running server
 ```
 
 `make help` lists every target.
+
+## API
+
+One endpoint per operation, under `/api/v1`: `add`, `subtract`, `multiply`, `divide`, `power`, `sqrt`, `percent`. Numbers go in and come out as strings.
+
+```sh
+curl -X POST localhost:8080/api/v1/divide \
+  -H 'Content-Type: application/json' \
+  -d '{"a": "129.99", "b": "4"}'
+# {"result":"32.4975"}
+
+curl -X POST localhost:8080/api/v1/divide \
+  -H 'Content-Type: application/json' \
+  -d '{"a": "8", "b": "0"}'
+# 422 {"type":"about:blank","title":"Unprocessable Content","status":422,
+#      "code":"division_by_zero","detail":"Cannot divide by zero."}
+```
+
+The full contract, with every error code and the rounding rules, is in [api/openapi.yaml](api/openapi.yaml). `make smoke` checks every endpoint of a running server against it.
 
 ## How it was made
 

@@ -5,7 +5,7 @@ export PORT ?= 8080
 GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-backend dev-frontend test lint coverage generate build
+.PHONY: help install dev dev-backend dev-frontend test lint coverage generate build smoke
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -49,3 +49,6 @@ generate: ## Regenerate TypeScript types from the OpenAPI contract
 build: ## Build the frontend bundle and the Go binary
 	cd frontend && npm run build
 	cd backend && go build -o bin/server ./cmd/server
+
+smoke: ## Check every endpoint of a running server (BASE_URL, default http://localhost:8080)
+	./scripts/smoke.sh
