@@ -10,12 +10,11 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/RicottaM/tally-calculator/backend/internal/httpapi"
 )
 
-const (
-	defaultPort = "8080"
-	gracePeriod = 10 * time.Second
-)
+const gracePeriod = 10 * time.Second
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
@@ -30,14 +29,11 @@ func run(logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	server := &http.Server{
-		Addr:              net.JoinHostPort("", port()),
-		Handler:           http.NewServeMux(),
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      10 * time.Second,
-		IdleTimeout:       60 * time.Second,
+	cfg, err := httpapi.LoadConfig(os.Getenv)
+	if err != nil {
+		return err
 	}
+	server := httpapi.NewServer(cfg, httpapi.NewHandler(cfg, logger))
 
 	var listenConfig net.ListenConfig
 	listener, err := listenConfig.Listen(ctx, "tcp", server.Addr)
@@ -66,11 +62,4 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 	return nil
-}
-
-func port() string {
-	if p := os.Getenv("PORT"); p != "" {
-		return p
-	}
-	return defaultPort
 }

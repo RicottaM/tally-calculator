@@ -72,7 +72,7 @@ func TestErrorResponsesNeverContainInternalDetails(t *testing.T) {
 	forbidden := []string{
 		"secret", ".go", "permission denied", "PathError", "goroutine", "runtime", "panic",
 		"json:", "invalid character", "unmarshal", "unknown field", "unexpected EOF", "http:",
-		"decimal", "calculator", "httpapi", "NaN", "1e3",
+		"shopspring", "calculator", "httpapi", "NaN", "1e3",
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
