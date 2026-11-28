@@ -246,8 +246,7 @@ Light and dark. First visit follows `prefers-color-scheme`; the toggle overrides
 
 Sparse and functional. All of it is disabled under `prefers-reduced-motion`.
 
-- A new tape line feeds up out of the slot (about 200 ms, ease-out).
-- "Clear tape": the paper is cut at the slot and drops away, then the blank stub feeds out.
+- The tape is not animated: a new line, "Clear tape" and the phone sheet all appear at once.
 - Key press: scale to 0.97 for 80 ms.
 - Popover and toast: short fade and 4 px slide.
 
