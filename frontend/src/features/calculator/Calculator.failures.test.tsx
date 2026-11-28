@@ -66,7 +66,7 @@ describe('failures', () => {
     expect(calculator()).not.toHaveTextContent('8 ÷')
   })
 
-  it('an unexpected failure leaves the input alone and Retry repeats the request', async () => {
+  it('an unexpected failure leaves the input alone, and = sends the same request again', async () => {
     let healthy = false
     const requests = answer('/api/v1/divide', () =>
       healthy ? result('32.4975') : problem('internal_error'),
@@ -74,15 +74,14 @@ describe('failures', () => {
     const user = openCalculator()
 
     await press(user, ...typeDivision, 'Equals')
-    const retry = await screen.findByRole('button', { name: 'Retry' })
-    expect(screen.getByText('The calculation service ran into a problem')).toBeVisible()
+    expect(await screen.findByText('The calculation service ran into a problem')).toBeVisible()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(shownValue()).toBe('4')
     expect(calculator()).toHaveTextContent('129.99 ÷')
     expect(calculator()).not.toHaveTextContent('129.99 ÷ 4 =')
 
     healthy = true
-    await user.click(retry)
+    await press(user, 'Equals')
 
     await showsValue('32.4975')
     expect(calculator()).toHaveTextContent('129.99 ÷ 4 =')

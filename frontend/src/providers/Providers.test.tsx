@@ -12,19 +12,13 @@ import {
 } from '@/test/calculationProbe'
 import { problem, result, type ErrorCode, type OperationResponse } from '@/test/server'
 
-const toastCases: [string, () => OperationResponse, string, string][] = [
-  [
-    'internal_error',
-    () => problem('internal_error'),
-    'The calculation service ran into a problem',
-    'Retry',
-  ],
-  ['a network failure', () => HttpResponse.error(), "Can't reach the calculation service", 'Retry'],
+const toastCases: [string, () => OperationResponse, string][] = [
+  ['internal_error', () => problem('internal_error'), 'The calculation service ran into a problem'],
+  ['a network failure', () => HttpResponse.error(), "Can't reach the calculation service"],
   [
     'malformed_request',
     () => problem('malformed_request'),
     'The request was not understood. Reload the page',
-    'Reload',
   ],
 ]
 
@@ -64,31 +58,59 @@ describe('useCalculate inside the app providers', () => {
   })
 
   it.each(toastCases)(
-    'handles %s globally with a status toast and one action',
-    async (_, respond, message, action) => {
+    'handles %s globally with a status toast that has no button',
+    async (_, respond, message) => {
       answerDivision(respond)
       const { calculate } = setup()
 
       await calculate()
-      await screen.findByRole('button', { name: action })
 
+      expect(await screen.findByText(message)).toBeVisible()
       expect(theOnlyToast().getByText(message)).toBeVisible()
-      expect(theOnlyToast().getAllByRole('button')).toHaveLength(1)
+      expect(theOnlyToast().queryByRole('button')).not.toBeInTheDocument()
     },
   )
 
-  it('keeps the toast until dismissed and never shows the same message twice', async () => {
-    const requests = answerDivision(() => problem('internal_error'))
+  it('shows one toast at a time, with the latest failure', async () => {
+    let reachable = false
+    const unreachable = () => HttpResponse.error() as OperationResponse
+    answerDivision(() => (reachable ? problem('internal_error') : unreachable()))
     const { calculate } = setup()
 
     await calculate()
-    await screen.findByRole('button', { name: 'Retry' })
+    await screen.findByText("Can't reach the calculation service")
+    reachable = true
     await calculate()
+
+    expect(await screen.findByText('The calculation service ran into a problem')).toBeVisible()
+    expect(toasts()).toHaveLength(1)
+  })
+
+  it('removes the toast once a calculation succeeds', async () => {
+    let healthy = false
+    const requests = answerDivision(() => (healthy ? result('32.4975') : problem('internal_error')))
+    const { calculate } = setup()
+
+    await calculate()
+    await screen.findByText('The calculation service ran into a problem')
+    healthy = true
+    await calculate()
+
+    expect(await screen.findByText('32.4975')).toBeVisible()
+    expect(requests).toEqual([request.operands, request.operands])
     await waitFor(() => {
-      expect(requests).toHaveLength(2)
+      expect(toasts()).toHaveLength(0)
     })
+  })
+
+  it('hides the toast by itself after a while', async () => {
+    answerDivision(() => problem('internal_error'))
+    const { calculate } = setup()
+
+    await calculate()
+    await screen.findByText('The calculation service ran into a problem')
     await aLongTimePasses()
 
-    expect(toasts()).toHaveLength(1)
+    expect(toasts()).toHaveLength(0)
   })
 })

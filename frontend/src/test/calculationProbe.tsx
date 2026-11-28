@@ -42,7 +42,7 @@ export function setup() {
 }
 
 export function toasts() {
-  return screen.queryAllByRole('status').filter((status) => within(status).queryByRole('button'))
+  return screen.queryAllByRole('status').filter((status) => status.tagName === 'LI')
 }
 
 export function theOnlyToast() {
