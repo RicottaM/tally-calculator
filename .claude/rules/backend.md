@@ -15,7 +15,7 @@ paths:
 Write each of these once and use it everywhere. Do not add others without a second caller.
 
 - **Handler adapter.** Handlers are `func(w http.ResponseWriter, r *http.Request) error`. One adapter wraps them into `http.Handler` and is the only code that writes an error response.
-- **Typed errors with a code.** Domain failures are sentinel errors in `calculator` (`ErrDivisionByZero`, ...), matched with `errors.Is`. One table maps each to its contract code and status.
+- **Typed errors with a code.** Domain failures are sentinel errors in `calculator` (`ErrDivisionByZero`, ...), matched with `errors.Is`. One table maps each to its contract code and status. Every error response carries the code as well as a message; logs record the code too.
 - **`decodeJSON` and `writeJSON`.** One strict decoder (size limit, unknown fields rejected, no trailing data) and one encoder, shared by every endpoint.
 - **Middleware.** Every middleware is `func(http.Handler) http.Handler`; one `chain` helper applies them in order.
 - **Constructor injection.** Dependencies (logger, configuration) are passed to constructors such as `NewHandler(...)`. No package-level state.

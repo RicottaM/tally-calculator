@@ -29,7 +29,7 @@ Responsive essentials: one column below 768 px with the keypad at the bottom and
 
 Write each of these once and use it everywhere. Do not add others without a second caller.
 
-- **API client.** One typed client built on the generated contract types is the only code that calls `fetch`. It sets headers and the timeout, validates responses with Zod, and turns every failure into one `ApiError` type carrying the contract code.
+- **API client.** One typed client built on the generated contract types is the only code that calls `fetch`. It sets headers and the timeout, validates responses with Zod, and turns every failure into one `ApiError` type. An `ApiError` always carries a code, never only a message: the contract's code for a server answer, and a client-side code (`network_error`, `timeout`, `invalid_response`) for the rest. Handling and translation keys are chosen by code.
 - **Query hooks.** Components never call the client or `useMutation` directly. Each server interaction is a custom hook (`useCalculate`), so query configuration lives in one place.
 - **Persisted state.** One hook reads and writes `localStorage` through a Zod schema with a fallback. The tape and the theme both use it.
 - **UI primitives.** Buttons, icon buttons and keys are built from shared primitives in the UI folder, with variants as props. A feature never restyles a raw `button`.
