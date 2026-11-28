@@ -2,12 +2,13 @@ package httpapi
 
 import (
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
 )
 
-func TestEveryProblemMatchesAnExampleInTheContract(t *testing.T) {
+func TestEveryProblemIsAnExampleInTheContract(t *testing.T) {
 	contract, err := os.ReadFile("../../../api/openapi.yaml")
 	if err != nil {
 		t.Fatalf("reading the contract: %v", err)
@@ -15,18 +16,25 @@ func TestEveryProblemMatchesAnExampleInTheContract(t *testing.T) {
 	documented := append([]problem{internalError, problemFor(payloadTooLargeError{limit: defaultMaxBodyBytes})}, knownProblems()...)
 	for _, want := range documented {
 		t.Run(want.Code, func(t *testing.T) {
-			for _, line := range []string{
-				"title: " + want.Title,
-				"status: " + strconv.Itoa(want.Status),
-				"code: " + want.Code,
-				"detail: " + want.Detail,
-			} {
-				if !strings.Contains(string(contract), line) {
-					t.Errorf("the contract has no example line %q", line)
-				}
+			if !exampleOf(want).Match(contract) {
+				t.Errorf("the contract has no example with exactly this type, title, status, code and detail: %+v", want)
 			}
 		})
 	}
+}
+
+func exampleOf(want problem) *regexp.Regexp {
+	lines := []string{
+		"type: " + want.Type,
+		"title: " + want.Title,
+		"status: " + strconv.Itoa(want.Status),
+		"code: " + want.Code,
+		"detail: " + want.Detail,
+	}
+	for i, line := range lines {
+		lines[i] = regexp.QuoteMeta(line)
+	}
+	return regexp.MustCompile(strings.Join(lines, `\n\s*`))
 }
 
 func knownProblems() []problem {
