@@ -49,6 +49,13 @@ export interface components {
          * @example 1024
          */
         Decimal: string;
+        /**
+         * @description A result. See "Numbers" above.
+         * @example 32.4975
+         * @example -0.5
+         * @example 1024
+         */
+        CanonicalDecimal: string;
         Calculation: components["schemas"]["BinaryCalculation"] | components["schemas"]["UnaryCalculation"];
         BinaryCalculation: {
             /** @enum {string} */
@@ -66,7 +73,7 @@ export interface components {
             ];
         };
         CalculationResult: {
-            result: components["schemas"]["Decimal"];
+            result: components["schemas"]["CanonicalDecimal"];
         };
         Health: {
             /** @enum {string} */

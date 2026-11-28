@@ -16,9 +16,12 @@ info:
     A number is a JSON string: an optional minus sign, 1 to 20 integer
     digits, and optionally a point followed by 1 to 20 decimal digits.
     Exponent notation, a leading plus sign, whitespace and separators are
-    rejected. Every result has the same form, so a result can always be
-    sent back as an operand. Results never use exponent notation, never
-    carry trailing zeros and never read `-0`.
+    rejected. Leading zeros and trailing decimal zeros are accepted in
+    operands and carry no meaning (`007` is `7`, `1.50` is `1.5`).
+
+    A result is written in one canonical way: no leading zeros, no
+    trailing decimal zeros, no exponent notation, never `-0`. Every result
+    is a valid operand.
 
     ## Precision
 
@@ -26,10 +29,11 @@ info:
     zero (`0.5` rounds to `1`, `-0.5` to `-1`).
 
     - `add` and `subtract` are always exact.
-    - `multiply` is exact unless the product needs more than 20 decimal
-      places.
-    - `divide`, `sqrt`, `percent` and negative powers are computed exactly
-      and rounded once.
+    - `multiply` and positive powers are exact unless the exact value
+      needs more than 20 decimal places; then it is rounded once.
+    - `divide`, `percent` and negative powers: the exact quotient is
+      rounded once.
+    - `sqrt`: the result is the 20-place number nearest to the true root.
 
     A result with more than 20 integer digits is rejected with
     `result_out_of_range`.
@@ -47,24 +51,26 @@ info:
     | `percent` | 1 | `a ÷ 100` |
 
     The exponent of `power` must be a whole number from -1000 to 1000.
+    It is judged by value, so `2.0` is accepted and `2.5` is not.
     `0` raised to `0` is `1`. `0` raised to a negative exponent is a
     division by zero.
 
     ## Errors
 
     Every failure is an RFC 9457 problem document with a stable `code`.
-    Clients decide what to do from `code`, never from `detail`.
+    Clients decide what to do from `code`, never from `detail`. When
+    several apply, the first one in this table is returned.
 
     | Status | Code | When |
     |---|---|---|
-    | 400 | `malformed_request` | The body is not the expected JSON object |
+    | 404 | `not_found` | No such path |
+    | 405 | `method_not_allowed` | The path exists but not for this method |
+    | 415 | `unsupported_media_type` | The body is not `application/json` |
+    | 413 | `payload_too_large` | The body is larger than 1024 bytes |
+    | 400 | `malformed_request` | The body is not a JSON object with exactly `operation` (a string) and `operands` (an array of strings) |
     | 400 | `unknown_operation` | `operation` is not one of the seven |
     | 400 | `wrong_operand_count` | The operation needs a different number of operands |
     | 400 | `invalid_operand` | An operand is not a number in the accepted form |
-    | 404 | `not_found` | No such path |
-    | 405 | `method_not_allowed` | The path exists but not for this method |
-    | 413 | `payload_too_large` | The body is larger than 1024 bytes |
-    | 415 | `unsupported_media_type` | The body is not `application/json` |
     | 422 | `division_by_zero` | Dividing by zero |
     | 422 | `negative_square_root` | Square root of a negative number |
     | 422 | `invalid_exponent` | The exponent is not a whole number from -1000 to 1000 |
@@ -257,6 +263,12 @@ components:
       pattern: '^-?\d{1,20}(\.\d{1,20})?$'
       maxLength: 42
       examples: ['32.4975', '-0.5', '1024']
+    CanonicalDecimal:
+      type: string
+      description: A result. See "Numbers" above.
+      pattern: '^(?!-0$)-?(0|[1-9]\d{0,19})(\.\d{0,19}[1-9])?$'
+      maxLength: 42
+      examples: ['32.4975', '-0.5', '1024']
     Calculation:
       oneOf:
         - $ref: '#/components/schemas/BinaryCalculation'
@@ -295,7 +307,7 @@ components:
       required: [result]
       properties:
         result:
-          $ref: '#/components/schemas/Decimal'
+          $ref: '#/components/schemas/CanonicalDecimal'
     Health:
       type: object
       additionalProperties: false

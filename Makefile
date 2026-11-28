@@ -2,7 +2,6 @@ export GOTOOLCHAIN := go$(shell awk '/^go /{print $$2}' backend/go.mod)
 
 export PORT ?= 8080
 
-OPENAPI_TYPESCRIPT := npx --yes openapi-typescript@7.13.0
 GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 .DEFAULT_GOAL := help
@@ -45,7 +44,7 @@ coverage: ## Write coverage reports to backend/coverage and frontend/coverage
 	cd frontend && npm run coverage
 
 generate: ## Regenerate TypeScript types from the OpenAPI contract
-	cd frontend && $(OPENAPI_TYPESCRIPT) ../api/openapi.yaml --array-length --output src/api/schema.d.ts
+	cd frontend && npm run generate
 
 build: ## Build the frontend bundle and the Go binary
 	cd frontend && npm run build

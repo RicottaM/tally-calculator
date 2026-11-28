@@ -15,7 +15,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "lint:api": "redocly lint ../api/openapi.yaml --config ../api/redocly.yaml"
+    "lint:api": "redocly lint ../api/openapi.yaml --config ../api/redocly.yaml",
+    "generate": "openapi-typescript ../api/openapi.yaml --array-length --output src/api/schema.d.ts"
   },
   "dependencies": {
     "react": "19.3.1",
@@ -36,10 +37,16 @@
     "eslint-plugin-react-refresh": "0.5.7",
     "globals": "17.14.0",
     "jsdom": "31.0.1",
+    "openapi-typescript": "7.13.0",
     "prettier": "3.10.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",
     "vite": "8.3.8",
     "vitest": "5.1.0"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

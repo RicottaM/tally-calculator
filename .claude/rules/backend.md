@@ -13,7 +13,7 @@ paths:
 ## Decimal arithmetic
 
 - Library: `github.com/shopspring/decimal`. Do not use `float64` or `math/big.Float` for any value.
-- The precision policy is defined in `api/openapi.yaml` and nowhere else: 20 decimal places, rounded half away from zero, at most 20 integer digits.
+- The precision policy is defined in `api/openapi.yaml` and nowhere else.
 - Use the library's rounding variants (`DivRound`, `SqrtRound`, `Round`), which round half away from zero. Do not rely on its package-level precision variables.
 - Validate operands against the contract's pattern before parsing: the library also accepts forms the contract rejects (`1e3`, `+5`, `.5`).
 
