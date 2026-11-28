@@ -19,7 +19,7 @@ export function Keypad({ ref, calculating, onPress }: KeypadProps) {
 
   return (
     <div ref={ref} className="grid grid-cols-4 gap-2 md:gap-2.5">
-      {KEYS.map(({ action, surface, size, label, labelKey, face, nameKey }) => {
+      {KEYS.map(({ action, surface, size, wide, label, labelKey, face, nameKey }) => {
         const busy = calculating && action.type === 'equals'
         const name = nameKey && t(nameKey)
         return (
@@ -28,6 +28,7 @@ export function Keypad({ ref, calculating, onPress }: KeypadProps) {
             name={busy ? t('calculator.calculating') : name}
             surface={surface}
             size={size}
+            wide={wide}
             onPress={() => {
               onPress(action)
             }}

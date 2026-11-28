@@ -1,4 +1,4 @@
-import type { KeySurface } from '@/components/ui/Key'
+import type { KeySize, KeySurface } from '@/components/ui/Key'
 import type { TranslationKey } from '@/i18n/i18n'
 
 import type { CalculatorAction, Digit } from '../types/calculator'
@@ -9,7 +9,8 @@ export type KeyFace = 'backspace' | 'power'
 export interface KeyDefinition {
   action: CalculatorAction
   surface: KeySurface
-  size: string
+  size: KeySize
+  wide?: boolean
   label?: string
   labelKey?: TranslationKey
   face?: KeyFace
@@ -17,12 +18,7 @@ export interface KeyDefinition {
 }
 
 function digit(value: Digit): KeyDefinition {
-  return {
-    action: { type: 'digit', digit: value },
-    surface: 'digit',
-    size: 'text-[22px]',
-    label: value,
-  }
+  return { action: { type: 'digit', digit: value }, surface: 'digit', size: 'digit', label: value }
 }
 
 function operator(
@@ -32,13 +28,13 @@ function operator(
   return {
     action: { type: 'operator', operator: name },
     surface: 'operator',
-    size: 'text-2xl',
+    size: 'operator',
     label: OPERATOR_SYMBOLS[name],
     nameKey,
   }
 }
 
-const fn = { surface: 'function', size: 'text-[17px]' } as const
+const fn = { surface: 'function', size: 'function' } as const
 
 export const KEYS: KeyDefinition[] = [
   { ...fn, action: { type: 'clear' }, labelKey: 'keys.clearLabel', nameKey: 'keys.clear' },
@@ -60,24 +56,31 @@ export const KEYS: KeyDefinition[] = [
   {
     action: { type: 'toggleSign' },
     surface: 'digit',
-    size: 'text-xl',
+    size: 'sign',
     label: '±',
     nameKey: 'keys.toggleSign',
   },
   digit('0'),
-  { ...digit('0'), action: { type: 'decimalPoint' }, label: '.', nameKey: 'keys.decimalPoint' },
+  {
+    action: { type: 'decimalPoint' },
+    surface: 'digit',
+    size: 'digit',
+    label: '.',
+    nameKey: 'keys.decimalPoint',
+  },
   operator('add', 'keys.add'),
   {
-    ...fn,
     action: { type: 'unary', operation: 'percent' },
-    size: 'text-[19px]',
+    surface: 'function',
+    size: 'percent',
     label: PERCENT_SYMBOL,
     nameKey: 'keys.percent',
   },
   {
     action: { type: 'equals' },
     surface: 'equals',
-    size: 'text-[26px]',
+    size: 'equals',
+    wide: true,
     label: EQUALS_SYMBOL,
     nameKey: 'keys.equals',
   },

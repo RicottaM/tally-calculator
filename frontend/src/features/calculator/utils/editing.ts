@@ -1,6 +1,5 @@
+import { MAX_DIGITS } from '../consts/limits'
 import type { Digit } from '../types/calculator'
-
-const MAX_DIGITS = 12
 
 export function appendDigit(value: string, digit: Digit) {
   if (value === '0') {

@@ -1,5 +1,6 @@
-const MAX_DIGITS = 12
-const UP_TO_MAX_DIGITS = /^-?(?:\d\.?){1,12}/
+import { MAX_DIGITS } from '../consts/limits'
+
+const UP_TO_MAX_DIGITS = new RegExp(`^-?(?:\\d\\.?){1,${String(MAX_DIGITS)}}`)
 const SIGNIFICANT_DIGIT = /[1-9]/
 const MORE = '…'
 
