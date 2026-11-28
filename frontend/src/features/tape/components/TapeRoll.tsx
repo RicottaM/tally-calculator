@@ -37,7 +37,7 @@ export function TapeRoll({ lines, selected, className, onReuse }: TapeRollProps)
         ref={paper}
         className="scrollbar-thin min-h-0 overflow-y-auto bg-paper pt-1 pb-3 font-mono text-[15px] text-paper-text"
       >
-        <ol ref={list} className={length ? '' : 'h-16'}>
+        <ol ref={list} className="flex min-h-16 flex-col justify-end">
           {lines.map((line, position) => (
             <TapeRow
               key={position}
