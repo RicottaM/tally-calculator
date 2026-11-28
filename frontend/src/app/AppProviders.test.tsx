@@ -153,6 +153,23 @@ describe('useCalculate inside the app providers', () => {
     expect(toasts()).toHaveLength(1)
   })
 
+  it('keeps the same toast on screen while a retry is running and after it fails', async () => {
+    answer(() => problem('internal_error'))
+    const { user, calculate } = setup()
+
+    await calculate()
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    await user.click(retry)
+
+    expect(retry).toBeInTheDocument()
+    await waitFor(() => {
+      expect(requests).toHaveLength(2)
+    })
+    await aLongTimePasses()
+    expect(retry).toBeInTheDocument()
+    expect(toasts()).toHaveLength(1)
+  })
+
   it('repeats the same request on Retry and removes the toast once it succeeds', async () => {
     let healthy = false
     answer(() => (healthy ? result('32.4975') : problem('internal_error')))
