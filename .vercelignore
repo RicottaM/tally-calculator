@@ -1,0 +1,9 @@
+.private
+.claude
+CLAUDE.local.md
+docs
+backend/bin
+coverage
+frontend/dist
+backend/internal/web/dist/*
+!backend/internal/web/dist/.gitkeep

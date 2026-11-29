@@ -4,6 +4,8 @@ A calculator with a paper tape. Every result prints onto a receipt, and clicking
 
 Built as a take-home assignment: a React frontend that talks to a Go REST API.
 
+Try it: https://tally-calculator-jet.vercel.app
+
 ![Tally: the paper tape on the left, the calculator on the right](docs/images/tally.png)
 
 ## Run it
@@ -16,6 +18,10 @@ docker run --rm --publish 8080:8080 tally
 ```
 
 Then open http://localhost:8080. The same two steps are `make docker-build` and `make docker-run`. One image serves the page and the API on one port, so there is nothing else to configure.
+
+### On Vercel
+
+Vercel has no containers, but it runs a Go server, and this one already serves its own frontend. Import the repository, set the project's Root Directory to `backend` and its Node.js version to 24.x, and deploy. From then on every merge to `main` is deployed and every pull request gets a preview. `backend/vercel.json` holds the rest: it installs the frontend's dependencies and runs the same `make build` as everywhere else. Nothing in the application changes, and the smoke test passes against the public address: `BASE_URL=https://tally-calculator-jet.vercel.app make smoke`.
 
 ## What it does
 
@@ -120,8 +126,8 @@ There is a `curl` example for every operation and every error code in [docs/api.
 ## What was left out
 
 - **A database.** Nothing is shared between users, and the tape is private to a browser. Accounts, or a tape that follows you across devices, would justify one.
-- **Rate limiting.** The service sits behind nothing and holds no state worth protecting. A public deployment would get it at the proxy, not in this code.
-- **Deployment.** The image runs anywhere containers run; picking a host was out of scope. A public demo would justify it, and would need nothing in this code beyond the `PORT` variable.
+- **Rate limiting.** The service holds no state worth protecting. If the public deployment were abused, the limit would go at the platform's edge, not in this code.
+- **Checks after a deployment.** CI smoke tests the image before a merge, and Vercel deploys after one, but nothing runs the smoke test against the public address automatically. With real users that would be the next step.
 - **Compression of static files.** The server sends them as they are. In front of real traffic a proxy or CDN does this better than application code; without one, gzip in the file handler would be the next step.
 - **More languages.** All copy already goes through one translation file, so adding one is a file, not a refactor.
 

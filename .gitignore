@@ -1,6 +1,7 @@
 node_modules/
 frontend/dist/
 backend/bin/
+.vercel/
 backend/internal/web/dist/*
 !backend/internal/web/dist/.gitkeep
 coverage/
