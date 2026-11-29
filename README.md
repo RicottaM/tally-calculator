@@ -4,6 +4,8 @@ A calculator with a paper tape. Every result prints onto a receipt, and clicking
 
 Built as a take-home assignment: a React frontend that talks to a Go REST API.
 
+Try it: https://tally-calculator-jet.vercel.app
+
 ![Tally: the paper tape on the left, the calculator on the right](docs/images/tally.png)
 
 ## Run it
@@ -19,7 +21,7 @@ Then open http://localhost:8080. The same two steps are `make docker-build` and 
 
 ### On Vercel
 
-Vercel has no containers, but it runs a Go server, and this one already serves its own frontend. Import the repository, set the project's Root Directory to `backend`, and deploy. `backend/vercel.json` holds the rest: it builds the frontend, copies it into the server and compiles the binary. Nothing in the application changes.
+Vercel has no containers, but it runs a Go server, and this one already serves its own frontend. Import the repository, set the project's Root Directory to `backend`, and deploy. `backend/vercel.json` holds the rest: it installs the frontend's dependencies and runs the same `make build` as everywhere else. Nothing in the application changes, and the smoke test passes against the public address: `BASE_URL=https://tally-calculator-jet.vercel.app make smoke`.
 
 ## What it does
 
@@ -73,7 +75,7 @@ Where the assignment left something open, this is what I chose:
 
 ## Development
 
-You need Go, Node 24 (24.15 or newer) and `make`. Exact versions are pinned in `backend/go.mod`, `.nvmrc` and `frontend/package.json`; `make` fetches the pinned Go toolchain by itself, and `npm` refuses an unsupported Node.
+You need Go, Node 24.15 or newer and `make`. Exact versions are pinned in `backend/go.mod`, `.nvmrc` and `frontend/package.json`; `make` fetches the pinned Go toolchain by itself, and `npm` refuses an unsupported Node.
 
 ```sh
 make install   # dependencies for both layers
@@ -124,8 +126,8 @@ There is a `curl` example for every operation and every error code in [docs/api.
 ## What was left out
 
 - **A database.** Nothing is shared between users, and the tape is private to a browser. Accounts, or a tape that follows you across devices, would justify one.
-- **Rate limiting.** The service sits behind nothing and holds no state worth protecting. A public deployment would get it at the proxy, not in this code.
-- **A deployment pipeline.** The image runs anywhere containers run, and the same server runs on Vercel from one configuration file. Releases on every merge, with a preview per pull request, would be the next step once the project had users.
+- **Rate limiting.** The service holds no state worth protecting. If the public deployment were abused, the limit would go at the platform's edge, not in this code.
+- **Checks after a deployment.** CI smoke tests the image before a merge, but nothing runs the smoke test against the public address after one. With real users that would be the next step.
 - **Compression of static files.** The server sends them as they are. In front of real traffic a proxy or CDN does this better than application code; without one, gzip in the file handler would be the next step.
 - **More languages.** All copy already goes through one translation file, so adding one is a file, not a refactor.
 
