@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "go",
+  "installCommand": "npm ci --prefix ../frontend",
+  "buildCommand": "npm run build --prefix ../frontend && cp -R ../frontend/dist/. internal/web/dist/ && go build -o $VERCEL_OUTPUT_FILE ./cmd/server"
+}
