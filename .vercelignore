@@ -2,3 +2,7 @@
 .claude
 CLAUDE.local.md
 docs
+backend/bin
+coverage
+dist
+!backend/internal/web/dist/.gitkeep
