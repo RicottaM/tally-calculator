@@ -44,6 +44,20 @@ post() {
 
 too_large="$(printf '{"value":"%01100d"}' 0)"
 
+contains() {
+  name="$1"
+  expected="$2"
+  shift 2
+  body="$(curl --silent --show-error --fail --max-time 5 "$@")" ||
+    fail "$name" "a page" "no page from $BASE_URL"
+  case "$body" in
+    *"$expected"*) echo "ok   $name" ;;
+    *) fail "$name" "a body containing $expected" "$body" ;;
+  esac
+}
+
+contains "frontend" '<div id="root">' "$BASE_URL/"
+
 check "health" 200 '{"status":"ok"}' "$BASE_URL/api/v1/health"
 
 post "add" /api/v1/add '{"a":"0.1","b":"0.2"}' 200 "$(result 0.3)"

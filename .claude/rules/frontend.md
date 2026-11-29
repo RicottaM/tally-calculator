@@ -24,6 +24,7 @@ paths:
 ```
 src/
   main.tsx, App.tsx      entry point and composition root, nothing else
+  setup.ts               library configuration that must run before any other module (imported first by main.tsx)
   icons.tsx              every icon, as small components
   api/
     client.ts            the only code that calls fetch

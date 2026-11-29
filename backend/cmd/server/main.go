@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/RicottaM/tally-calculator/backend/internal/httpapi"
+	"github.com/RicottaM/tally-calculator/backend/internal/web"
 )
 
 const gracePeriod = 10 * time.Second
@@ -33,7 +34,11 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	server := httpapi.NewServer(cfg, httpapi.NewHandler(cfg, logger))
+	frontend, err := web.Frontend()
+	if err != nil {
+		return err
+	}
+	server := httpapi.NewServer(cfg, httpapi.NewHandler(cfg, logger, frontend))
 
 	var listenConfig net.ListenConfig
 	listener, err := listenConfig.Listen(ctx, "tcp", server.Addr)

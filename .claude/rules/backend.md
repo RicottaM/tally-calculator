@@ -34,10 +34,11 @@ Write each of these once and use it everywhere. Do not add others without a seco
 backend/
   cmd/server/            main: wiring, startup, graceful shutdown
   internal/calculator/   the arithmetic; knows nothing about HTTP
-  internal/httpapi/      routes, request decoding, error responses, middleware, configuration
+  internal/httpapi/      routes, request decoding, error responses, middleware, configuration, static files
+  internal/web/          the built frontend, embedded into the binary (`dist/` is filled by `make build`)
 ```
 
-- Dependencies point one way: `cmd/server` → `httpapi` → `calculator`.
+- Dependencies point one way: `cmd/server` → `httpapi` → `calculator`. `httpapi` takes the frontend as an `fs.FS`, so it does not import `web` and tests pass their own files.
 - A package is split into files by responsibility, one concern per file (`routes.go`, `json.go`, `problem.go`, one file per middleware). A new concern gets a new file, not a longer one.
 - Do not create packages named after layers (`controllers`, `services`, `models`) or sub-packages for a handful of files. A new package needs a second consumer or a clear boundary.
 

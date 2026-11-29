@@ -142,7 +142,7 @@ func TestBodySizeLimit(t *testing.T) {
 	t.Run("the limit comes from the configuration", func(t *testing.T) {
 		cfg := defaultConfig(t)
 		cfg.MaxBodyBytes = 64
-		api := httpapi.NewHandler(cfg, slog.New(slog.DiscardHandler))
+		api := httpapi.NewHandler(cfg, slog.New(slog.DiscardHandler), noFrontend)
 		if got := send(t, api, post("/api/v1/add", paddedBody(64))); got.status != http.StatusOK {
 			t.Errorf("64 bytes with a limit of 64: got status %d, want 200", got.status)
 		}

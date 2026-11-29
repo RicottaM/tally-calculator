@@ -2,13 +2,16 @@ export GOTOOLCHAIN := go$(shell awk '/^go /{print $$2}' backend/go.mod)
 
 export PORT ?= 8080
 
+IMAGE ?= tally
+EMBEDDED := backend/internal/web/dist
+
 GOLANGCI_LINT := go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-backend dev-frontend test lint coverage generate build smoke
+.PHONY: help install dev dev-backend dev-frontend test lint coverage generate build docker-build docker-run smoke
 
 help: ## List the available targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
 
 install: ## Install dependencies for both layers
 	cd backend && go mod download
@@ -46,9 +49,17 @@ coverage: ## Write coverage reports to backend/coverage and frontend/coverage
 generate: ## Regenerate TypeScript types from the OpenAPI contract
 	cd frontend && npm run generate
 
-build: ## Build the frontend bundle and the Go binary
+build: ## Build the frontend and a Go binary that serves it (backend/bin/server)
 	cd frontend && npm run build
+	find $(EMBEDDED) -mindepth 1 ! -name .gitkeep -delete
+	cp -R frontend/dist/. $(EMBEDDED)/
 	cd backend && go build -o bin/server ./cmd/server
 
-smoke: ## Check every endpoint of a running server (BASE_URL, default http://localhost:8080)
+docker-build: ## Build the image (IMAGE, default tally)
+	docker build --tag $(IMAGE) .
+
+docker-run: ## Run the image on PORT (default 8080)
+	docker run --rm --publish $(PORT):8080 $(IMAGE)
+
+smoke: ## Check the page and every endpoint of a running instance (BASE_URL, default http://localhost:8080)
 	./scripts/smoke.sh
