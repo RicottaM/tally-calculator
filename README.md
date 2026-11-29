@@ -17,6 +17,10 @@ docker run --rm --publish 8080:8080 tally
 
 Then open http://localhost:8080. The same two steps are `make docker-build` and `make docker-run`. One image serves the page and the API on one port, so there is nothing else to configure.
 
+### On Vercel
+
+Vercel has no containers, but it runs a Go server, and this one already serves its own frontend. Import the repository, set the project's Root Directory to `backend`, and deploy. `backend/vercel.json` holds the rest: it builds the frontend, copies it into the server and compiles the binary. Nothing in the application changes.
+
 ## What it does
 
 - Add, subtract, multiply, divide, power, square root, percent
@@ -121,7 +125,7 @@ There is a `curl` example for every operation and every error code in [docs/api.
 
 - **A database.** Nothing is shared between users, and the tape is private to a browser. Accounts, or a tape that follows you across devices, would justify one.
 - **Rate limiting.** The service sits behind nothing and holds no state worth protecting. A public deployment would get it at the proxy, not in this code.
-- **Deployment.** The image runs anywhere containers run; picking a host was out of scope. A public demo would justify it, and would need nothing in this code beyond the `PORT` variable.
+- **A deployment pipeline.** The image runs anywhere containers run, and the same server runs on Vercel from one configuration file. Releases on every merge, with a preview per pull request, would be the next step once the project had users.
 - **Compression of static files.** The server sends them as they are. In front of real traffic a proxy or CDN does this better than application code; without one, gzip in the file handler would be the next step.
 - **More languages.** All copy already goes through one translation file, so adding one is a file, not a refactor.
 
